@@ -21,8 +21,11 @@ MARKERS = [
     ("P12a moon guide", "Moon orbit guide"),
     ("P12b guide toggle", "m.guide.visible"),
     ("P13 cloud axis", "earth.tiltGroup.add(earth.cloud)"),
+    ("P15a cone spread", "uSpread"),
+    ("P15b label fmtSpeed", "ui.speed.oninput = refreshSpeedLabel"),
 ]
-ABSENT = [("P13 old parent gone", "earth.holder.add(earth.cloud)")]
+ABSENT = [("P13 old parent gone", "earth.holder.add(earth.cloud)"),
+          ("P15 fmtRate gone", "fmtRate")]
 
 env = dict(os.environ, OPENSSL_CONF="/dev/null")
 reports, normalized = [], []

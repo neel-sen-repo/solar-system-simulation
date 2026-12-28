@@ -4,6 +4,14 @@ One entry per change. Git log is the patch mechanism; this file is its human-rea
 
 ## Post-seed
 
+- P15 anamorphic flare cone spread + unified speed label. P15a: the flare pass now samples
+  six taps per horizontal step with vertical half-thickness growing with distance
+  (`uSpread`), so the streak reads as a soft cone instead of the hard-edged box that was
+  the old "rectangular glow"; 192 taps/px, still cheap at 1920×1200. P15b: `#speedval`
+  now goes through `fmtSpeed()` on both the slider and the keyboard path (previously raw
+  slider value on `[`/`]` and `fmtRate` min/sec elsewhere); `fmtRate` deleted. Verified in
+  browser: Sun-framed flare shows no box edges; `]`x3 reads "1.1 hrs/s", `[`x3 back to
+  "1.0 hrs/s". All four builds regenerated; verify green; zip refreshed.
 - P14 texture source loader: `tools/fetch.py` materialises `assets/` from the manifest
   (upstream url with 429 backoff, sha256-verified; embedded payload on drift/failure —
   written bytes always match the pin; `assets/` gitignored). `index.html` selects source:

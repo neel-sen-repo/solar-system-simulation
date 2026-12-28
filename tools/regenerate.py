@@ -51,6 +51,54 @@ EXTRA_PATCHES = [
   earth.holder.add(earth.cloud);""",
 """  earth.cloud = new THREE.Mesh(new THREE.SphereGeometry(earth.data.r * 1.008, 128, 64), cloudMat);
   earth.tiltGroup.add(earth.cloud);  // P13: tilted frame, matches surface + shader cloud mask"""),
+# P15a: anamorphic flare cone spread - vertical half-thickness grows with distance,
+# killing the hard top/bottom box edges the horizontal-only sampling produced.
+("P15a flare uniforms",
+"""  uniforms: { tDiffuse:{value:null}, uStrength:{value:1.0}, uThreshold:{value:0.80} },""",
+"""  uniforms: { tDiffuse:{value:null}, uStrength:{value:1.0}, uThreshold:{value:0.80}, uSpread:{value:0.5} },"""),
+("P15a flare decl",
+"""    uniform sampler2D tDiffuse; uniform float uStrength; uniform float uThreshold; varying vec2 vUv;""",
+"""    uniform sampler2D tDiffuse; uniform float uStrength; uniform float uThreshold; uniform float uSpread; varying vec2 vUv;"""),
+("P15a flare loop",
+"""      for (int i=1;i<=32;i++){
+        float off = float(i) * 0.006;
+        vec3 s1 = texture2D(tDiffuse, vUv + vec2(off, 0.0)).rgb;
+        vec3 s2 = texture2D(tDiffuse, vUv - vec2(off, 0.0)).rgb;
+        float w = 1.0 - float(i)/40.0;
+        streak += (max(s1 - uThreshold, vec3(0.0)) + max(s2 - uThreshold, vec3(0.0))) * w;
+      }""",
+"""      for (int i=1;i<=32;i++){
+        float off = float(i) * 0.006;
+        // P15: cone spread - vertical half-thickness grows with distance from the
+        // source, so the flare reads as a cone instead of a hard-edged box.
+        float vy = off * uSpread;
+        float w = 1.0 - float(i)/40.0;
+        streak += (max(texture2D(tDiffuse, vUv + vec2(off,  vy)).rgb - uThreshold, vec3(0.0)) * 0.25
+                 + max(texture2D(tDiffuse, vUv + vec2(off, 0.0)).rgb  - uThreshold, vec3(0.0)) * 0.50
+                 + max(texture2D(tDiffuse, vUv + vec2(off, -vy)).rgb - uThreshold, vec3(0.0)) * 0.25
+                 + max(texture2D(tDiffuse, vUv - vec2(off,  vy)).rgb - uThreshold, vec3(0.0)) * 0.25
+                 + max(texture2D(tDiffuse, vUv - vec2(off, 0.0)).rgb - uThreshold, vec3(0.0)) * 0.50
+                 + max(texture2D(tDiffuse, vUv - vec2(off, -vy)).rgb - uThreshold, vec3(0.0)) * 0.25) * w;
+      }"""),
+# P15b: one speed-label format everywhere (panel label was raw slider value on the
+# keyboard path and fmtRate min/sec elsewhere; chip uses fmtSpeed).
+("P15b speed oninput",
+"""ui.speed.oninput = ()=> ui.speedval.textContent = ui.speed.value;""",
+"""ui.speed.oninput = refreshSpeedLabel;  // P15: label goes through the shared formatter (hoisted fn)"""),
+("P15b fmtRate gone",
+"""function fmtRate(r){
+  const sec = r*86400;
+  if (sec < 60) return sec.toFixed(1)+' sec/sec';
+  const min = sec/60;
+  if (min < 60) return min.toFixed(1)+' min/sec';
+  const hrs = r*24;
+  if (hrs < 24) return hrs.toFixed(1)+' hrs/sec';
+  return (r < 10 ? r.toFixed(1) : String(Math.round(r)))+' days/sec';
+}
+function refreshSpeedLabel(){ document.getElementById('speedval').textContent = fmtRate(sliderToSpeed(parseFloat(ui.speed.value))); }""",
+"""// P15: one label format everywhere - the panel label now uses fmtSpeed(), the same
+// function as the HUD chip, so slider, keyboard and chip never disagree again.
+function refreshSpeedLabel(){ ui.speedval.textContent = fmtSpeed(); }"""),
 ]
 
 
