@@ -2,6 +2,13 @@
 
 One entry per change. Git log is the patch mechanism; this file is its human-readable index.
 
+## Post-seed
+
+- Self-host path opened: zero-dependency `server.py` (ETag/304 revalidation, Cache-Control
+  tiers, on-the-fly gzip, `/healthz`); README hosting section; serves the seed folder as web root.
+- Unresolved list unchanged; P14 (fetch-by-url + manifest loader) now explicitly next after
+  self-host stabilises.
+
 ## Seed snapshot — 2026-12-28
 Single snapshot of the final code (post P1–P13): self-contained `index.html`, pinned texture
 manifest, portable tools. Unresolved items listed at the bottom.

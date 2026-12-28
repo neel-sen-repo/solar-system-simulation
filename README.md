@@ -7,7 +7,14 @@ here for pulling; nothing has to be re-derived.
 ## Run
 
 Open `index.html` — works from `file://`, no network needed. Or serve the folder:
-`python3 -m http.server` from this directory.
+
+    python3 server.py                 # http://127.0.0.1:8737
+    python3 server.py --port 8080 --host 0.0.0.0
+
+The server is stdlib-only and adds what `file://` cannot: ETag revalidation (304),
+`Cache-Control` (no-cache for html/json, immutable for `/assets` and hashed names),
+on-the-fly gzip for text types, and `/healthz`. Vercel later = this same folder plus a
+`vercel.json`; serverless api/ functions slot in beside it, never inside it.
 
 Controls: click-in enables mouse view · click a world to frame it · drag = orbit · wheel = zoom ·
 Esc = back · H = panel · `[` `]` speed · Space pause.
