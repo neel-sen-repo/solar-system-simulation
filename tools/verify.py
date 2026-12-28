@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""Verify the four regenerated builds: markers, donor textures, syntax, code identity."""
+from pathlib import Path
+import hashlib, json, os, re, subprocess
+
+ROOT = Path(__file__).resolve().parents[3]  # workspace root: seed/tools lives two levels down
+ATT = Path(os.environ.get("SOLAR_ATTACHMENTS", ROOT / ".unsloth_attachments"))
+OUT = Path(os.environ.get("SOLAR_OUT", ROOT / "solar-system" / "regenerated"))
+TEX_RE = re.compile(r"const TEXB64\s*=\s*\{.*?\n\};", re.S)
+DONORS = {
+    "solar-system-cinematic.html": ATT / "bc2c5a6a3497" / "solar-system-cinematic.html",
+    "solar-system-cinematic.patched.html": ATT / "bc2c5a6a3497" / "solar-system-cinematic.html",
+    "solar-system.html": ATT / "28c092603499" / "solar-system.html",
+    "solar-system-cinematic-lite.html": ATT / "87659134c5b4" / "solar-system-cinematic-lite.html",
+}
+MARKERS = [
+    ("P1 trail timer", "b.trailAcc"),
+    ("P3 moon planes", "(m.name === 'Moon' ? holder : tiltGroup).add(orbitPlane)"),
+    ("P6 seeded rng", "seed=random"),
+    ("P11 selftest", "selftest"),
+    ("P12a moon guide", "Moon orbit guide"),
+    ("P12b guide toggle", "m.guide.visible"),
+    ("P13 cloud axis", "earth.tiltGroup.add(earth.cloud)"),
+]
+ABSENT = [("P13 old parent gone", "earth.holder.add(earth.cloud)")]
+
+env = dict(os.environ, OPENSSL_CONF="/dev/null")
+reports, normalized = [], []
+for name, donor in DONORS.items():
+    text = (OUT / name).read_text(encoding="utf-8")
+    data = text.encode("utf-8")
+    missing = [lbl for lbl, m in MARKERS if m not in text]
+    missing += [lbl for lbl, m in ABSENT if m in text]
+    tex_ok = TEX_RE.search(text).group(0) == TEX_RE.search(donor.read_text(encoding="utf-8")).group(0)
+    block = max((m.group(1) for m in re.finditer(r"<script>(.*?)</script>", text, re.S)), key=len)
+    (OUT / "chk.js").write_text(block, encoding="utf-8")
+    rc = subprocess.run(["node", "--check", str(OUT / "chk.js")], capture_output=True, env=env).returncode
+    (OUT / "chk.js").unlink()
+    normalized.append(TEX_RE.sub("TEXB64", text))
+    reports.append({"build": name, "bytes": len(data),
+                    "sha256": hashlib.sha256(data).hexdigest(),
+                    "tex_payload_matches_donor": tex_ok,
+                    "missing_markers": missing, "node_check": rc})
+    print(f"{name:42s} bytes={len(data):>9} tex_donor={tex_ok} markers_missing={missing} node={rc}")
+
+identical = len(set(normalized)) == 1
+verification = {"builds": reports, "normalized_application_code_identical": identical}
+(OUT / "verification.json").write_text(json.dumps(verification, indent=2) + "\n", encoding="utf-8")
+print("normalized application code identical across builds:", identical)
