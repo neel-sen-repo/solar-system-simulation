@@ -4,6 +4,15 @@ One entry per change. Git log is the patch mechanism; this file is its human-rea
 
 ## Post-seed
 
+- P14 texture source loader: `tools/fetch.py` materialises `assets/` from the manifest
+  (upstream url with 429 backoff, sha256-verified; embedded payload on drift/failure —
+  written bytes always match the pin; `assets/` gitignored). `index.html` selects source:
+  hosted `assets/` over http, embedded base64 for `file://` or `?assets=embedded`,
+  per-texture embedded fallback if an asset is missing, LoadingManager progress overlay.
+  First run: 15/15 assets (10,650,078 bytes = pinned total); all 10 upstream urls resolve
+  but all 10 drift from their pins → pins win, drift reported. Browser-verified: hosted and
+  embedded render identically (ISS cam); server serves all 15 assets 200, embedded mode
+  requests only the HTML. Quality tiers deferred (single-resolution payloads only).
 - Self-host path opened: zero-dependency `server.py` (ETag/304 revalidation, Cache-Control
   tiers, on-the-fly gzip, `/healthz`); README hosting section; serves the seed folder as web root.
 - Unresolved list unchanged; P14 (fetch-by-url + manifest loader) now explicitly next after

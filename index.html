@@ -21,6 +21,7 @@
 </style>
 </head>
 <body>
+<div id="texLoad" style="position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:#05070d;color:#8fa6c8;font:14px/1.6 system-ui,sans-serif">loading textures <span id="texLoadPct"></span></div>
 <div id="ui" style="display:none">
   <div><b>Solar System</b> - cinematic build</div>
   <label>Speed <input id="speed" type="range" min="0" max="1000" step="1" value="575"> <span id="speedval">1.0 hrs/sec</span></label><br>
@@ -2447,15 +2448,40 @@ scene.add(sunLight);
   starLayer(400, 2.4, 0.65);
 }
 
-const texLoader = new THREE.TextureLoader();
-function tex(file){
+// ---- P14: texture source selection ------------------------------------------
+// hosted (default when served over http): assets/<file> per manifest.json, so every
+// texture is an individually cacheable artifact and the HTML revalidates cheaply.
+// embedded: the base64 payload in this file - used for file:// and ?assets=embedded,
+// and as a per-texture fallback if an asset is missing or unfetched.
+const QS = new URLSearchParams(location.search);
+const ASSETS_MODE = (QS.get('assets') === 'embedded' || location.protocol === 'file:')
+  ? 'embedded' : 'hosted';
+function hideTexLoad(){ const el = document.getElementById('texLoad'); if (el) el.style.display = 'none'; }
+const texManager = new THREE.LoadingManager(
+  hideTexLoad,
+  (url, loaded, total) => { const el = document.getElementById('texLoadPct');
+    if (el && total) el.textContent = Math.round(100 * loaded / total) + '%'; },
+  (url) => { hideTexLoad(); console.warn('P14: texture load failed', url); });
+const texLoader = new THREE.TextureLoader(texManager);
+function texBlobUrl(file){
   const bin = atob(TEXB64[file]);
   const bytes = new Uint8Array(bin.length);
   for (let i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
-  const url = URL.createObjectURL(new Blob([bytes]));
-  const t = texLoader.load(url);
+  return URL.createObjectURL(new Blob([bytes]));
+}
+function tex(file){
+  const t = texLoader.load(
+    ASSETS_MODE === 'hosted' ? 'assets/' + file : texBlobUrl(file),
+    undefined, undefined,
+    ASSETS_MODE === 'hosted' ? function(){
+      // missing/unfetched asset: fall back to the embedded payload, same texture object
+      const im = new Image();
+      im.onload = () => { t.image = im; t.needsUpdate = true; };
+      im.src = texBlobUrl(file);
+    } : undefined);
   t.encoding = THREE.sRGBEncoding; t.anisotropy = 16; return t;
 }
+if (ASSETS_MODE === 'embedded') hideTexLoad();
 
 // ---- Milky Way sky sphere: ESO 360-deg panorama (eso0932a, CC BY 4.0), the real
 // galactic band with dust lanes and star clouds. Tilted to the true galactic-plane

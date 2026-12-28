@@ -38,12 +38,21 @@ Esc = back · H = panel · `[` `]` speed · Space pause.
 
 Defaults assume the original workspace layout; the env vars make the tools work from a fresh clone.
 
-## Pull plan (P14 — first commit after the seed)
+## Pull plan (P14 — implemented)
 
-`manifest.json` pins every payload by sha256. Next step: `tools/fetch.py` downloads by url and
-verifies hashes into `assets/`; a loader fetches textures per quality tier with a progress UI;
-`?assets=embedded` keeps this self-contained file working. Outputs: hosted (index + assets/,
-Vercel-ready) and offline single-file (this snapshot).
+`manifest.json` pins every payload by sha256. `tools/fetch.py` materialises `assets/`
+(gitignored — pulled, never packed): each entry's upstream url is downloaded with 429
+backoff and sha256-verified against the pin; on drift or failure the embedded payload in
+`index.html` is used instead, so the bytes written always match the pin. `index.html` then
+loads textures in **hosted** mode by default over http (`assets/<file>`, individually
+cacheable artifacts served `immutable`) and **embedded** mode for `file://` or
+`?assets=embedded`; a missing asset falls back per-texture to the embedded payload, with a
+LoadingManager progress overlay in hosted mode.
+
+First run: 15/15 assets materialised (10,650,078 bytes = pinned total). All 10 upstream
+urls resolve, but all 10 have drifted from their pins — the embedded payloads are the
+re-encoded, visually verified ones — so pins win and drift is reported, not silently
+accepted. Quality tiers (`?quality=`) are deferred until multi-resolution payloads exist.
 
 ## History policy
 
