@@ -2613,7 +2613,7 @@ function tex(file){
       im.onload = () => { t.image = im; t.needsUpdate = true; };
       im.src = texBlobUrl(file);
     } : undefined);
-  t.encoding = THREE.sRGBEncoding; t.anisotropy = 16; return t;
+  t.encoding = THREE.sRGBEncoding; t.anisotropy = QUALITY[TIER0].aniso; return t;   // P38: tier-aware from birth
 }
 if (ASSETS_MODE === 'embedded') hideTexLoad();
 
@@ -3364,7 +3364,7 @@ function applyQuality(t, adapted){
   const ANISO_KEYS = ['map', 'emissiveMap', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap'];
   scene.traverse(o => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
     for (const m of ms) for (const k of ANISO_KEYS){
-      const tx = m[k]; if (tx && tx.anisotropy !== q.aniso){ tx.anisotropy = q.aniso; tx.needsUpdate = true; } } });   // P37: only re-upload changed maps
+      const tx = m[k]; if (tx && tx.anisotropy !== q.aniso){ tx.anisotropy = q.aniso; if (tx.image) tx.needsUpdate = true; } } });   // P37/P38: re-upload loaded maps only
   qualitySel.value = qualityMode === 'auto' ? 'auto' : t;
   qualitySel.title = 'Quality: ' + q.label + ' (probed ' + CAP.tier.toUpperCase() + ') - '
     + (CAP.gpu || 'GPU unknown') + ' | ' + CAP.cores + ' threads | DPR ' + CAP.dpr + ' | ' + CAP.mem + ' GB';

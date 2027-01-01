@@ -4,6 +4,11 @@ One entry per change. Git log is the patch mechanism; this file is its human-rea
 
 ## Post-seed
 
+- P38 texture-aniso hygiene (reviewer follow-up): textures now carry the tier's
+  anisotropy from birth (`tex()` reads `QUALITY[TIER0].aniso` instead of a hard-coded
+  16 — hosted builds load images async, after the init sweep), and the tier sweep only
+  forces `needsUpdate` on maps whose image is actually loaded (not-yet-loaded textures
+  pick up anisotropy at first upload; the flag was churn).
 - P37 review-fix batch for the quality tiers (two-agent code review of P35/P36).
   (1) `applyQuality` now drives the composer as well: `composer.setPixelRatio(pr)` +
   `composer.setSize(...)` — EffectComposer snapshots `_pixelRatio` at construction, so
