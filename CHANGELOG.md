@@ -4,6 +4,17 @@ One entry per change. Git log is the patch mechanism; this file is its human-rea
 
 ## Post-seed
 
+- P33 slim deploy build: `tools/slim.py` (the Vercel `buildCommand`) materialises `assets/`
+  from the embedded `TEXB64` payloads — sha256-verified against the manifest pins, the
+  embedded bytes being the pinned bytes — then blanks each payload in `index.html` so
+  hosted mode streams `assets/<file>?v=<tag>` instead of shipping ~14 MB of base64 in the
+  HTML. Deployed `index.html`: 15,564,067 → 751,787 bytes (−95%); 15/15 assets, 11,106,369
+  bytes, all pin-matched. Idempotent (cached entries skipped; already-slimmed entries
+  verified against their asset file). `--keep` materialises assets without stripping.
+  The repo snapshot stays self-contained: the committed fat `index.html` still works from
+  `file://`; slimming happens only in the build tree. Browser-verified locally over
+  `server.py`: LoadingManager reaches 100%, all 15 textures load hosted (0 fallbacks),
+  scene renders identically.
 - P16 hero shots: shot-list data flown on demand. `HERO_SHOTS` = `{label, dur, timeScale,
   letterbox, guides, fn(e,pos,tgt)}` with smoothstep-eased progress; `fn` writes world-space
   camera pos/target every frame so shots track moving bodies. First bundle: daybreak skim

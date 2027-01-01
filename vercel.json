@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "python3 tools/slim.py",
   "cleanUrls": true,
   "trailingSlash": false,
   "headers": [
