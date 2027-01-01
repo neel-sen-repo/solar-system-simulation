@@ -13,8 +13,17 @@ Open `index.html` — works from `file://`, no network needed. Or serve the fold
 
 The server is stdlib-only and adds what `file://` cannot: ETag revalidation (304),
 `Cache-Control` (no-cache for html/json, immutable for `/assets` and hashed names),
-on-the-fly gzip for text types, and `/healthz`. Vercel later = this same folder plus a
-`vercel.json`; serverless api/ functions slot in beside it, never inside it.
+on-the-fly gzip for text types, and `/healthz`.
+
+## Deploy
+
+Live: **https://ns-solar-system.vercel.app** (pushes to `main` auto-deploy). The Vercel
+build runs `tools/slim.py` (`vercel.json` → `buildCommand`, `outputDirectory: "."`):
+it materialises `assets/` from the embedded `TEXB64` payloads (sha256-verified against
+`manifest.json` pins) and blanks them in `index.html`, so the deployed HTML is ~735 KB
+instead of ~15.5 MB and textures stream as individually cacheable artifacts. The
+committed `index.html` stays the fat, self-contained snapshot — slimming happens only
+in the build tree. Serverless api/ functions would slot in beside `tools/`, never inside it.
 
 Controls: click-in enables mouse view · click a world to frame it · drag = orbit · wheel = zoom ·
 Esc = back · H = panel · `[` `]` speed · Space pause.
@@ -24,9 +33,11 @@ Esc = back · H = panel · `[` `]` speed · Space pause.
 | Path | Role |
 |---|---|
 | `index.html` | snapshot app code + embedded textures (self-contained outcome) |
+| `vercel.json` | Vercel config: `slim.py` build command, cache headers, `outputDirectory: "."` |
 | `manifest.json` | 15 texture pins: sha256, tier, source, license, pull url (P14 fetch verifies hashes) |
 | `data/voyager2-traj-30d.json` | verified Voyager 2 trajectory (Horizons, cross-checked vs mission records) |
 | `tools/regenerate.py` | rebuilds the four builds from the pass-2 master + patches (legacy path) |
+| `tools/slim.py` | Vercel build step: materialise `assets/` from embedded payloads, slim `index.html` |
 | `tools/verify.py` | markers / donor hashes / `node --check` / cross-build identity |
 | `tools/legacy/apply_patches.py` | provenance: the P1–P11 diff scripts |
 | `CHANGELOG.md` | human-readable history index |
