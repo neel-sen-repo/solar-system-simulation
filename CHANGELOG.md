@@ -4,6 +4,24 @@ One entry per change. Git log is the patch mechanism; this file is its human-rea
 
 ## Post-seed
 
+- P34 themed loader + first-visit opening cinematic. The texture loader is now part of
+  the show: radial-space backdrop, letterspaced SOLAR SYSTEM title, a 2px progress bar
+  and a status line naming each world as its texture lands ("arriving: Saturn"), fading
+  out on completion instead of snapping. On the **first visit per browser**
+  (`localStorage ss_intro_seen`, try/catch for `file://`), once textures are ready a new
+  `heroShotIntro` flythrough auto-flies — Sun close-up, pull-back past the inner system,
+  settle into the wide system view (18 s, letterboxed, timeScale 0.7) — under a title
+  card ("SOLAR SYSTEM · a cinematic tour of our neighbourhood · click or Esc to skip")
+  that fades itself at 55% progress. Skip/end (click, Esc, natural) all funnel through
+  `endHeroShot`'s `wasIntro` hook → `finishIntro`: card hidden, flag set, letterbox off,
+  `controls.target` reset to the system centre for a seamless free-camera hand-off, and
+  the coach toast deferred until after the cinematic. The intro is replayable from the
+  Hero shot dropdown ("Intro flythrough - replay"); `?shot=N` deep-links and returning
+  visitors bypass it; embedded mode (`?assets=embedded`, `file://`) hides the loader
+  synchronously, so the gate fires from a post-setup check instead. Verified in browser:
+  first visit (loader → card → flythrough), skip/end hand-off, return visit (straight to
+  ISS cam), dropdown replay, `?shot=` suppression, embedded mode; all 11 script blocks
+  pass `node --check`.
 - P33 slim deploy build: `tools/slim.py` (the Vercel `buildCommand`) materialises `assets/`
   from the embedded `TEXB64` payloads — sha256-verified against the manifest pins, the
   embedded bytes being the pinned bytes — then blanks each payload in `index.html` so

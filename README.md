@@ -28,6 +28,10 @@ in the build tree. Serverless api/ functions would slot in beside `tools/`, neve
 Controls: click-in enables mouse view · click a world to frame it · drag = orbit · wheel = zoom ·
 Esc = back · H = panel · `[` `]` speed · Space pause.
 
+First visit plays a themed texture loader ("arriving: Saturn…"), then a once-per-browser
+opening cinematic: title card + Sun-to-system flythrough. Click or Esc skips; the Hero shot
+dropdown replays it ("Intro flythrough").
+
 ## Layout
 
 | Path | Role |

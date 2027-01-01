@@ -9,7 +9,7 @@
   #ui label { margin-right:8px; }
   button { background:#1e2a55; color:#cfd8ff; border:1px solid #3a4a8a; border-radius:6px; padding:4px 10px; cursor:pointer; }
   button:hover { background:#2a3a75; }
-  #hint { position:fixed; bottom:8px; left:10px; font-size:11px; color:#6a759a; z-index:10; }
+  #hint { position:fixed; bottom:8px; left:10px; font-size:11px; color:#6a759a; z-index:10; transition:opacity .6s ease; }
   #modeChip { position:fixed; top:10px; right:12px; z-index:20; font:12px/1.5 monospace; color:#cfe3ff;
     background:rgba(8,12,20,.55); border:1px solid #233046; border-radius:8px; padding:4px 10px;
     backdrop-filter:blur(4px); white-space:pre; }
@@ -21,10 +21,34 @@
 #lbTop,#lbBot{position:fixed;left:0;right:0;height:0;background:#000;z-index:6;transition:height .6s ease;pointer-events:none}
 #lbTop{top:0}#lbBot{bottom:0}
 body.letterbox #lbTop,body.letterbox #lbBot{height:11vh}
+body.letterbox #hint{opacity:0}
+/* P34: themed texture loader */
+#texLoad{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;
+  background:radial-gradient(ellipse at 50% 42%,#0a1122 0%,#05070d 72%);color:#8fa6c8;font:13px/1.6 system-ui,sans-serif;transition:opacity .6s ease}
+#texLoad.hide{opacity:0;pointer-events:none}
+#texLoadTitle{font-size:clamp(22px,4.5vw,40px);font-weight:300;letter-spacing:.5em;text-indent:.5em;color:#dfe9ff;text-shadow:0 0 30px rgba(110,160,255,.45)}
+#texLoadBar{width:min(320px,60vw);height:2px;background:#1c2740;border-radius:2px;overflow:hidden}
+#texLoadFill{width:0%;height:100%;background:linear-gradient(90deg,#4a7dff,#9fc3ff);transition:width .25s ease}
+#texLoadStatus{font-size:12px;letter-spacing:.12em;color:#67789e;min-height:19px}
+/* P34: first-visit title card */
+#introCard{position:fixed;inset:0;z-index:12;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;opacity:0;transition:opacity 1.1s ease}
+#introCard.show{opacity:1}
+#introTitle{font-size:clamp(30px,7vw,72px);font-weight:300;letter-spacing:.42em;text-indent:.42em;color:#eef4ff;text-shadow:0 0 26px rgba(120,170,255,.55),0 0 90px rgba(90,140,255,.3)}
+#introSub{margin-top:16px;font-size:clamp(11px,1.5vw,15px);letter-spacing:.24em;text-indent:.24em;text-transform:uppercase;color:#8fa6c8}
+#introSkip{position:absolute;bottom:13vh;left:0;right:0;font-size:11px;letter-spacing:.1em;color:#5a668a}
 </style>
 </head>
 <body>
-<div id="texLoad" style="position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:#05070d;color:#8fa6c8;font:14px/1.6 system-ui,sans-serif">loading textures <span id="texLoadPct"></span></div>
+<div id="texLoad">
+  <div id="texLoadTitle">SOLAR SYSTEM</div>
+  <div id="texLoadBar"><div id="texLoadFill"></div></div>
+  <div id="texLoadStatus">gathering worlds</div>
+</div>
+<div id="introCard">
+  <div id="introTitle">SOLAR SYSTEM</div>
+  <div id="introSub">a cinematic tour of our neighbourhood</div>
+  <div id="introSkip">click or Esc to skip</div>
+</div>
 <div id="lbTop"></div><div id="lbBot"></div>
 <div id="ui" style="display:none">
   <div><b>Solar System</b> - cinematic build</div>
@@ -56,7 +80,7 @@ body.letterbox #lbTop,body.letterbox #lbBot{height:11vh}
 <button id="showUiBtn" style="position:fixed;top:10px;left:10px;z-index:20">Show panel (H)</button>
 <div id="modeChip">Free camera · 1.0 hrs/s</div>
 <div id="coachToast"></div>
-<div id="hint">Click-in enables mouse view &middot; Click a world to frame it &middot; Drag = orbit &middot; Wheel = zoom &middot; Esc = back &middot; H = panel &middot; Planet textures &copy; Solar System Scope, CC BY 4.0 &middot; Earth: NASA Blue Marble NG (public domain) &middot; Sky: ESO Milky Way panorama, CC BY 4.0 &middot; fully self-contained (no network needed)</div>
+<div id="hint">Click-in enables mouse view &middot; Click a world to frame it &middot; Drag = orbit &middot; Wheel = zoom &middot; Esc = back &middot; H = panel &middot; Planet textures &copy; Solar System Scope, CC BY 4.0 &middot; Earth: NASA Blue Marble NG (public domain) &middot; Sky: ESO Milky Way panorama, CC BY 4.0 &middot; self-contained snapshot &middot; deployed build streams cached textures</div>
 
 <script>
 /**
@@ -2504,11 +2528,31 @@ scene.add(sunLight);
 const QS = new URLSearchParams(location.search);
 const ASSETS_MODE = (QS.get('assets') === 'embedded' || location.protocol === 'file:')
   ? 'embedded' : 'hosted';
-function hideTexLoad(){ const el = document.getElementById('texLoad'); if (el) el.style.display = 'none'; }
+// P34: friendly names for the loader status line (texture file -> world)
+const TEX_NAME = { '2k_sun.jpg':'the Sun', 'milkyway_eso.jpg':'the Milky Way', '2k_mercury.jpg':'Mercury',
+  '2k_venus_atmosphere.jpg':'Venus', '2k_earth_daymap.jpg':'Earth', '2k_earth_clouds.jpg':"Earth's cloud deck",
+  'earth_night_1k.jpg':"Earth's night side", 'earth_spec_1k.jpg':"Earth's oceans", '2k_moon.jpg':'the Moon',
+  '2k_mars.jpg':'Mars', '2k_jupiter.jpg':'Jupiter', '2k_saturn.jpg':'Saturn',
+  '2k_saturn_ring_alpha.png':"Saturn's rings", '2k_uranus.jpg':'Uranus', '2k_neptune.jpg':'Neptune' };
+function hideTexLoad(){
+  window.__texHidden = true;
+  const el = document.getElementById('texLoad');
+  if (el && !el.classList.contains('hide')){
+    el.classList.add('hide');
+    setTimeout(() => { el.style.display = 'none'; }, 700);
+  }
+  if (window.__introGate) window.__introGate();   // P34: textures done -> first-visit intro may start
+}
 const texManager = new THREE.LoadingManager(
   hideTexLoad,
-  (url, loaded, total) => { const el = document.getElementById('texLoadPct');
-    if (el && total) el.textContent = Math.round(100 * loaded / total) + '%'; },
+  (url, loaded, total) => {
+    if (!total) return;
+    const pct = Math.round(100 * loaded / total);
+    const fill = document.getElementById('texLoadFill'); if (fill) fill.style.width = pct + '%';
+    const st = document.getElementById('texLoadStatus');
+    if (st){ const m = /assets\/([^?/]+)/.exec(url);
+      st.textContent = (m && TEX_NAME[m[1]]) ? 'arriving: ' + TEX_NAME[m[1]] : 'gathering worlds'; }
+  },
   (url) => { hideTexLoad(); console.warn('P14: texture load failed', url); });
 const texLoader = new THREE.TextureLoader(texManager);
 function texBlobUrl(file){
@@ -3466,7 +3510,7 @@ function toastMsg(text, ms){
 }
 let coachShown = false;
 function maybeCoach(){
-  if (coachShown || userInteracted) return;
+  if (coachShown || userInteracted || !window.__introDone) return;   // P34: wait out the intro
   coachShown = true;
   toastMsg('Drag = orbit \u00b7 Wheel = zoom \u00b7 Click a world to lock \u00b7 H = panel', 3200);
 }
@@ -3564,10 +3608,22 @@ function heroShotPullback(e, pos, tgt){
   pos.copy(from).lerp(far, k);
   tgt.copy(wp).lerp(_org, k);
 }
+// P34: intro flythrough - Sun close-up, pull back past the inner system, settle into
+// the wide system view. e arrives smoothstep-eased (see animate()); tgt stays on the
+// system centre so planets sweep through frame while the Sun anchors the shot.
+const _ipA = new THREE.Vector3(), _ipB = new THREE.Vector3(), _ipC = new THREE.Vector3();
+function heroShotIntro(e, pos, tgt){
+  _ipA.set(16, 6, 38); _ipB.set(-230, 120, 330); _ipC.set(1100, 1000, 1900);
+  const s = x => x * x * (3 - 2 * x);
+  if (e < 0.45) pos.lerpVectors(_ipA, _ipB, s(e / 0.45));
+  else          pos.lerpVectors(_ipB, _ipC, s((e - 0.45) / 0.55));
+  tgt.copy(_org);
+}
 const HERO_SHOTS = [
   { label:'Daybreak skim - Earth',        dur:14, timeScale:0.35, letterbox:true, guides:false, fn:heroShotDaybreak },
   { label:'Ring-plane skim - Saturn',     dur:12, timeScale:0.5,  letterbox:true, guides:false, fn:heroShotRingskim },
   { label:'Grand pull-back - system',     dur:18, timeScale:1.0,  letterbox:true, guides:true,  fn:heroShotPullback },
+  { label:'Intro flythrough - replay',    dur:18, timeScale:0.7,  letterbox:true, guides:false, fn:heroShotIntro, isIntro:true },
 ];
 const hero = { active:false, shot:null, t:0, prev:null };
 function startHeroShot(i){
@@ -3583,12 +3639,14 @@ function startHeroShot(i){
 }
 function endHeroShot(){
   if (!hero.active) return;
+  const wasIntro = !!(hero.shot && hero.shot.isIntro);   // P34
   hero.active = false;
   if (hero.prev){
     ui.focus.value = hero.prev.focus; ui.guides.checked = hero.prev.guides;
     if (!hero.prev.letterbox) document.body.classList.remove('letterbox');
   }
   ui.heroShot.value = '-1'; updateChip();
+  if (wasIntro) finishIntro();   // P34: natural end, skip or replay-end all land here
 }
 HERO_SHOTS.forEach((s, i) => { const o = document.createElement('option'); o.value = String(i); o.textContent = s.label; ui.heroShot.appendChild(o); });
 ui.heroShot.addEventListener('change', () => { const v = parseInt(ui.heroShot.value); if (v >= 0) startHeroShot(v); else endHeroShot(); });
@@ -3598,6 +3656,39 @@ if (shotQ !== null && parseInt(shotQ) >= 0){
   startHeroShot(parseInt(shotQ));
   if (QS.get('t') !== null){ hero.shot.dur = 240; hero.t = parseFloat(QS.get('t')); }
 }
+// ---- P34: first-visit opening cinematic ---------------------------------------
+// Textures finish -> title card + intro flythrough, once per browser (localStorage).
+// Click or Esc skips (endHeroShot's wasIntro hook); the dropdown replays it.
+// ?shot=N deep-links win over the auto-intro. Returning visitors go straight in.
+const INTRO_IDX = HERO_SHOTS.findIndex(s => s.isIntro);
+const introCard = document.getElementById('introCard');
+let introCardTimer = null;
+function introSeen(){ try { return localStorage.getItem('ss_intro_seen') === '1'; } catch (_) { return true; } }
+function markIntroSeen(){ try { localStorage.setItem('ss_intro_seen', '1'); } catch (_) {} }
+window.__introDone = introSeen() || QS.get('shot') !== null;
+function startIntro(){
+  if (INTRO_IDX < 0) return;
+  startHeroShot(INTRO_IDX);
+  introCard.classList.add('show');
+  clearTimeout(introCardTimer);
+  introCardTimer = setTimeout(() => introCard.classList.remove('show'), HERO_SHOTS[INTRO_IDX].dur * 550);
+}
+function finishIntro(){
+  clearTimeout(introCardTimer);
+  introCard.classList.remove('show');
+  markIntroSeen();
+  window.__introDone = true;
+  controls.target.set(0, 0, 0);   // seamless hand-off: free camera keeps looking at the system centre
+  updateChip();
+  setTimeout(maybeCoach, 700);    // controls hint now that the cinematic is over
+}
+function introGate(){            // hideTexLoad calls this when textures are ready
+  if (window.__introGateFired) return;
+  window.__introGateFired = true;
+  if (!window.__introDone) startIntro();
+}
+window.__introGate = introGate;
+if (window.__texHidden) introGate();   // embedded mode hid the loader synchronously above
 function animate(){
   requestAnimationFrame(animate);
   const dtRaw = Math.min(clock.getDelta(), 0.1);
