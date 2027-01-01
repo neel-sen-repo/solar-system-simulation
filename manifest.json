@@ -1,155 +1,155 @@
 {
- "note": "Pinned payloads of the seed snapshot. P14 fetch step re-downloads by url and verifies sha256; null url = confirm upstream at first fetch.",
- "textures": [
-  {
-   "key": "2k_earth_clouds.jpg",
-   "tier": "2k",
-   "mime": "image/jpeg",
-   "bytes": 333679,
-   "sha256": "01acb06ce23eced55d8be30d100c1789adee16655aa0dd791ff9947dc217dc1c",
-   "source": "NASA Blue Marble NG cloud layer (per footer; confirm at first fetch)",
-   "license": "public domain",
-   "url": null
-  },
-  {
-   "key": "milkyway_eso.jpg",
-   "tier": "1k",
-   "mime": "image/jpeg",
-   "bytes": 306842,
-   "sha256": "6a06760526ee1ba63d24bf9bf06ebd015858b34c1ddb8f1476812ed9f11a77c2",
-   "source": "ESO/S. Brunier, The Milky Way panorama (Cerro Paranal)",
-   "license": "CC BY 4.0",
-   "url": "https://www.eso.org/public/images/milkyway/"
-  },
-  {
-   "key": "2k_earth_daymap.jpg",
-   "tier": "2k",
-   "mime": "image/jpeg",
-   "bytes": 825632,
-   "sha256": "a664720ce11f5139516a91d074e88c9cb24b18934d3a6f5bddb9938dafa83004",
-   "source": "NASA Blue Marble NG (per footer); SSS-namesake mirrored on Commons",
-   "license": "public domain",
-   "url": null
-  },
-  {
-   "key": "2k_jupiter.jpg",
-   "tier": "2k",
-   "mime": "image/jpeg",
-   "bytes": 793825,
-   "sha256": "58872cb01a602bbdf9248be9026637ca4d26781c3ee576d24958fdd0f178dd42",
-   "source": "Solar System Scope",
-   "license": "CC BY 4.0",
-   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Solarsystemscope_texture_2k_jupiter.jpg"
-  },
-  {
-   "key": "2k_mars.jpg",
-   "tier": "2k",
-   "mime": "image/jpeg",
-   "bytes": 1273775,
-   "sha256": "1430e631010e1010fd58cd1f6b6662ae85df0d34aac4f52be98b5ffee082ab1c",
-   "source": "Solar System Scope",
-   "license": "CC BY 4.0",
-   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Solarsystemscope_texture_2k_mars.jpg"
-  },
-  {
-   "key": "2k_mercury.jpg",
-   "tier": "2k",
-   "mime": "image/jpeg",
-   "bytes": 2309094,
-   "sha256": "aca7e2ed634742ef1be9d5e676e4ff85adc41fc5744642076acd2c59f1adc43b",
-   "source": "Solar System Scope",
-   "license": "CC BY 4.0",
-   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Solarsystemscope_texture_2k_mercury.jpg"
-  },
-  {
-   "key": "2k_moon.jpg",
-   "tier": "2k",
-   "mime": "image/jpeg",
-   "bytes": 2731152,
-   "sha256": "67e5cf9fff0f86244bc2ff4a253c2b44384997137cac31646d768593f92f2894",
-   "source": "Solar System Scope",
-   "license": "CC BY 4.0",
-   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Solarsystemscope_texture_2k_moon.jpg"
-  },
-  {
-   "key": "2k_neptune.jpg",
-   "tier": "2k",
-   "mime": "image/jpeg",
-   "bytes": 38557,
-   "sha256": "20285b65be1d3ae6f5f2191ac428ac2c22beb93d1720cd7853d96f18dfee878c",
-   "source": "Solar System Scope",
-   "license": "CC BY 4.0",
-   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Solarsystemscope_texture_2k_neptune.jpg"
-  },
-  {
-   "key": "2k_saturn.jpg",
-   "tier": "2k",
-   "mime": "image/jpeg",
-   "bytes": 304426,
-   "sha256": "f929f3946b72855b6c3d44ed757b278c8fa086db4dcad621189ca373f26673d7",
-   "source": "Solar System Scope",
-   "license": "CC BY 4.0",
-   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Solarsystemscope_texture_2k_saturn.jpg"
-  },
-  {
-   "key": "2k_saturn_ring_alpha.png",
-   "tier": "2k",
-   "mime": "image/png",
-   "bytes": 64790,
-   "sha256": "f1f826933c9ff87d64ecf0518d6256b8ed990b003722794f67e96e3d2b876ae4",
-   "source": "Solar System Scope",
-   "license": "CC BY 4.0",
-   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Solarsystemscope_texture_2k_saturn_ring_alpha.png"
-  },
-  {
-   "key": "2k_sun.jpg",
-   "tier": "2k",
-   "mime": "image/jpeg",
-   "bytes": 1026877,
-   "sha256": "0c2208aeb92ed1a71e1ee0e7eab56c4b0f86d48e6542e807999b0b4e27c11639",
-   "source": "Solar System Scope",
-   "license": "CC BY 4.0",
-   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Solarsystemscope_texture_2k_sun.jpg"
-  },
-  {
-   "key": "2k_uranus.jpg",
-   "tier": "2k",
-   "mime": "image/jpeg",
-   "bytes": 21318,
-   "sha256": "2b00978acc69ab242210eebdf2871e6533a2a0fa33455daf974b79c979272e88",
-   "source": "Solar System Scope",
-   "license": "CC BY 4.0",
-   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Solarsystemscope_texture_2k_uranus.jpg"
-  },
-  {
-   "key": "2k_venus_atmosphere.jpg",
-   "tier": "2k",
-   "mime": "image/jpeg",
-   "bytes": 95675,
-   "sha256": "80851798d047cb40abd8b3603b29bc03959528a7be8ca84721b3174596e103b7",
-   "source": "Solar System Scope",
-   "license": "CC BY 4.0",
-   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Solarsystemscope_texture_2k_venus_atmosphere.jpg"
-  },
-  {
-   "key": "earth_night_1k.jpg",
-   "tier": "1k",
-   "mime": "image/jpeg",
-   "bytes": 461619,
-   "sha256": "0a1997955eb07e8bc407cf490818f3efada6b880040793bf0c8e66b38cf310e9",
-   "source": "NASA night-lights map (confirm exact source at first fetch)",
-   "license": "public domain",
-   "url": null
-  },
-  {
-   "key": "earth_spec_1k.jpg",
-   "tier": "1k",
-   "mime": "image/jpeg",
-   "bytes": 62817,
-   "sha256": "0c684f5f6469c65826468d1299ed7074ed2ee973037de7acfb57209c23706fd0",
-   "source": "derived ocean/spec mask - regenerate from daymap at build time",
-   "license": "derived",
-   "url": null
-  }
- ]
+  "note": "Pinned payloads of the seed snapshot. P14 fetch step re-downloads by url and verifies sha256; null url = confirm upstream at first fetch.",
+  "textures": [
+    {
+      "key": "2k_earth_clouds.jpg",
+      "tier": "2k",
+      "mime": "image/jpeg",
+      "bytes": 333679,
+      "sha256": "01acb06ce23eced55d8be30d100c1789adee16655aa0dd791ff9947dc217dc1c",
+      "source": "NASA Blue Marble NG cloud layer (per footer; confirm at first fetch)",
+      "license": "public domain",
+      "url": null
+    },
+    {
+      "key": "milkyway_eso.jpg",
+      "tier": "1k",
+      "mime": "image/jpeg",
+      "bytes": 306842,
+      "sha256": "6a06760526ee1ba63d24bf9bf06ebd015858b34c1ddb8f1476812ed9f11a77c2",
+      "source": "ESO/S. Brunier, The Milky Way panorama (Cerro Paranal)",
+      "license": "CC BY 4.0",
+      "url": "https://www.eso.org/public/images/milkyway/"
+    },
+    {
+      "key": "2k_earth_daymap.jpg",
+      "tier": "2k",
+      "mime": "image/jpeg",
+      "bytes": 825632,
+      "sha256": "a664720ce11f5139516a91d074e88c9cb24b18934d3a6f5bddb9938dafa83004",
+      "source": "NASA Blue Marble NG (per footer); SSS-namesake mirrored on Commons",
+      "license": "public domain",
+      "url": null
+    },
+    {
+      "key": "2k_jupiter.jpg",
+      "tier": "2k",
+      "mime": "image/jpeg",
+      "bytes": 1250116,
+      "sha256": "e417b16700ffccd95f1c71f58a4a09c16a7ef3da5f31483bc6c7045c021f189b",
+      "source": "Solar System Scope",
+      "license": "CC BY 4.0",
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Solarsystemscope_texture_2k_jupiter.jpg"
+    },
+    {
+      "key": "2k_mars.jpg",
+      "tier": "2k",
+      "mime": "image/jpeg",
+      "bytes": 1273775,
+      "sha256": "1430e631010e1010fd58cd1f6b6662ae85df0d34aac4f52be98b5ffee082ab1c",
+      "source": "Solar System Scope",
+      "license": "CC BY 4.0",
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Solarsystemscope_texture_2k_mars.jpg"
+    },
+    {
+      "key": "2k_mercury.jpg",
+      "tier": "2k",
+      "mime": "image/jpeg",
+      "bytes": 2309094,
+      "sha256": "aca7e2ed634742ef1be9d5e676e4ff85adc41fc5744642076acd2c59f1adc43b",
+      "source": "Solar System Scope",
+      "license": "CC BY 4.0",
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Solarsystemscope_texture_2k_mercury.jpg"
+    },
+    {
+      "key": "2k_moon.jpg",
+      "tier": "2k",
+      "mime": "image/jpeg",
+      "bytes": 2731152,
+      "sha256": "67e5cf9fff0f86244bc2ff4a253c2b44384997137cac31646d768593f92f2894",
+      "source": "Solar System Scope",
+      "license": "CC BY 4.0",
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Solarsystemscope_texture_2k_moon.jpg"
+    },
+    {
+      "key": "2k_neptune.jpg",
+      "tier": "2k",
+      "mime": "image/jpeg",
+      "bytes": 38557,
+      "sha256": "20285b65be1d3ae6f5f2191ac428ac2c22beb93d1720cd7853d96f18dfee878c",
+      "source": "Solar System Scope",
+      "license": "CC BY 4.0",
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Solarsystemscope_texture_2k_neptune.jpg"
+    },
+    {
+      "key": "2k_saturn.jpg",
+      "tier": "2k",
+      "mime": "image/jpeg",
+      "bytes": 304426,
+      "sha256": "f929f3946b72855b6c3d44ed757b278c8fa086db4dcad621189ca373f26673d7",
+      "source": "Solar System Scope",
+      "license": "CC BY 4.0",
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Solarsystemscope_texture_2k_saturn.jpg"
+    },
+    {
+      "key": "2k_saturn_ring_alpha.png",
+      "tier": "2k",
+      "mime": "image/png",
+      "bytes": 64790,
+      "sha256": "f1f826933c9ff87d64ecf0518d6256b8ed990b003722794f67e96e3d2b876ae4",
+      "source": "Solar System Scope",
+      "license": "CC BY 4.0",
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Solarsystemscope_texture_2k_saturn_ring_alpha.png"
+    },
+    {
+      "key": "2k_sun.jpg",
+      "tier": "2k",
+      "mime": "image/jpeg",
+      "bytes": 1026877,
+      "sha256": "0c2208aeb92ed1a71e1ee0e7eab56c4b0f86d48e6542e807999b0b4e27c11639",
+      "source": "Solar System Scope",
+      "license": "CC BY 4.0",
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Solarsystemscope_texture_2k_sun.jpg"
+    },
+    {
+      "key": "2k_uranus.jpg",
+      "tier": "2k",
+      "mime": "image/jpeg",
+      "bytes": 21318,
+      "sha256": "2b00978acc69ab242210eebdf2871e6533a2a0fa33455daf974b79c979272e88",
+      "source": "Solar System Scope",
+      "license": "CC BY 4.0",
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Solarsystemscope_texture_2k_uranus.jpg"
+    },
+    {
+      "key": "2k_venus_atmosphere.jpg",
+      "tier": "2k",
+      "mime": "image/jpeg",
+      "bytes": 95675,
+      "sha256": "80851798d047cb40abd8b3603b29bc03959528a7be8ca84721b3174596e103b7",
+      "source": "Solar System Scope",
+      "license": "CC BY 4.0",
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Solarsystemscope_texture_2k_venus_atmosphere.jpg"
+    },
+    {
+      "key": "earth_night_1k.jpg",
+      "tier": "1k",
+      "mime": "image/jpeg",
+      "bytes": 461619,
+      "sha256": "0a1997955eb07e8bc407cf490818f3efada6b880040793bf0c8e66b38cf310e9",
+      "source": "NASA night-lights map (confirm exact source at first fetch)",
+      "license": "public domain",
+      "url": null
+    },
+    {
+      "key": "earth_spec_1k.jpg",
+      "tier": "1k",
+      "mime": "image/jpeg",
+      "bytes": 62817,
+      "sha256": "0c684f5f6469c65826468d1299ed7074ed2ee973037de7acfb57209c23706fd0",
+      "source": "derived ocean/spec mask - regenerate from daymap at build time",
+      "license": "derived",
+      "url": null
+    }
+  ]
 }

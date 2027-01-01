@@ -4,6 +4,15 @@ One entry per change. Git log is the patch mechanism; this file is its human-rea
 
 ## Post-seed
 
+- P16 hero shots: shot-list data flown on demand. `HERO_SHOTS` = `{label, dur, timeScale,
+  letterbox, guides, fn(e,pos,tgt)}` with smoothstep-eased progress; `fn` writes world-space
+  camera pos/target every frame so shots track moving bodies. First bundle: daybreak skim
+  (Earth night-side low pass rising over the limb into sunrise), ring-plane skim (Saturn,
+  sun-side travel in the ring plane so the rings stay backlit), grand pull-back (Earth to
+  whole-system ease-out). Delivery: panel dropdown + keys 1/2/3; drag or Esc cancels and
+  restores focus/guides/letterbox; chip reads "Hero · <label>"; letterbox bars are CSS
+  (#lbTop/#lbBot). P14 moved into the regeneration pipeline, so verify now also checks
+  **seed parity**: the regenerated master's app code equals seed/index.html byte-for-byte.
 - P15 anamorphic flare cone spread + unified speed label. P15a: the flare pass now samples
   six taps per horizontal step with vertical half-thickness growing with distance
   (`uSpread`), so the streak reads as a soft cone instead of the hard-edged box that was
@@ -69,3 +78,113 @@ Unresolved (owner's call, not in the snapshot):
   fallback fidelity
 - Voyager scope: aligned vs honest mode, chase cam, 2100 extension, Voyager 1, trailer beat
 - P14: texture fetch-by-url + manifest loader (first commit after the seed)
+
+## P17 - Sun bloom anchor + tightened pull-back (2026-12-28)
+- P17a: expose the Sun glow sprite as `sun.userData.glow`.
+- P17b: glow scale = clamp(camera->sun distance * 0.09, 26, 320); wide/pull-back shots keep a luminous anchor, close views unchanged (clamp at 26).
+- Shot 2 (Grand pull-back) settle distance 4200/2300 -> 2400/1250 so the system fills the frame.
+- Review tooling: `?shot=N&t=x` deep-links a hero shot; `shots-preview.html` = texture-stripped (<1 MB) hosted-asset preview; `server.py` sends Access-Control-Allow-Origin: *.
+
+## P18 - Sun-relative flyby sweep (2026-12-28)
+- flybyShot gains a `sunRel` flag: the azimuth sweeps around the planet->sun line, so a
+  flyby always shows the lit hemisphere. World-fixed angles left Jupiter and Uranus on
+  their night sides with the sun in frame (auto-exposure closed to 0.25 -> black disc).
+- Jupiter a0 0.8 -> -0.7 (sun-relative); Uranus 0.2 -> -0.6 (sun-relative).
+- Saturn and Neptune keep world-fixed sweeps (they read correctly in the recording).
+
+## P19 - Per-body diffuse shade (2026-12-28)
+- Planet materials gain `color: new THREE.Color().setScalar(d.shade ?? 1)`; gotcha:
+  Color(number) is HEX, so a scalar shade must go through setScalar.
+- Uranus shade 0.62 tames the pale-albedo blowout (white core) at flyby range.
+
+## P20 - Recorder save-link + label-flash fix (2026-12-28)
+- P20a: after a take, a visible "Download trailer (.webm)" link is left in the panel -
+  the programmatic download alone gets swallowed by some webviews/panels.
+- P20b/c/d: label scaling moved AFTER the camera update (and onto world positions).
+  Before, a shot cut drew the incoming shot's label at the previous camera's distance
+  for one frame - the "flash of large labels" on every transition.
+
+## P22 - FXAA final pass + Jupiter tessellation (2026-12-28)
+- FXAA added last in the composer chain: MSAA on the targets only smooths geometry
+  edges; the 4K planet textures alias along their own high-contrast band boundaries
+  (the sawtooth bands on Jupiter in the trailer). Resolution uniform tracks the
+  drawing buffer every frame, so the recorder's 1920x1200 path is covered too.
+- Jupiter sphere segments 96 -> 160 (with Earth) for close-orbit silhouette quality.
+
+## P23 - Supersampled recorder (2026-12-29)
+- The sawtooth returned *in the take* because the recorder forced pixelRatio 1
+  while the live view runs at devicePixelRatio 2 (supersampled). Recording now
+  renders at 2x (3840x2400 canvas), captureStream(30), 60 Mbps - same pixel rate
+  as the old 1080p60 take; players downscale, which smooths texture edges.
+- FXAA (P22) and MSAA stay in the chain underneath.
+
+## P24 - Bounded Jupiter differential shear (2026-12-29)
+- Root cause of the sawtooth bands (live AND in takes): the shader's cumulative
+  drift `uTime * 0.0035 * sin(v*28)` made d(uv)/d(pixel) grow without bound, so
+  the mip/aniso derivative spike shredded the bands the longer the page ran -
+  clean on a fresh reload, sawtooth minutes into a trailer.
+- Now two slow bounded octaves (amplitude 0.010/0.004, periods ~3.5/6 min) keep
+  the band churn at a constant ~0.6 texel/pixel derivative forever.
+
+## P25 - Jupiter shear at low frequency (2026-12-29)
+- P24's bounded octaves still sheared too fast in v (sin(v*28), sin(v*63)):
+  ~1.5 texel/pixel in the shear direction, which anisotropic filtering turned
+  into fibrous horizontal striations along the belt edges (visible at
+  minification, i.e. every normal view of Jupiter).
+- Now one slow octave (period ~7 latitudes, ~0.1 texel/pixel): gentle churn
+  remains, the marble texture reads clean. Verified against a rigid (drift=0)
+  recompile: identical cleanliness, churn preserved.
+
+## P26 - Panel focus fills 75% of frame (2026-12-29)
+- Selecting a body from the Focus dropdown framed it at 50% of screen height
+  (FOCUS_FILL 0.5, identical in every historical build). Raised to 0.75 as a
+  named constant so panel picks read closer to the big-setpiece framing.
+- Note: the dashed line across the disc + line past the limb in the reference
+  image are moon orbit guides + orbit trail; guides are off by default, so that
+  exact composition needs the Orbit-guides toggle on.
+
+## P27 - Seamless Jupiter texture (2026-12-29)
+- The hairline vertical seam across the bands was the sphere's u=0/1 wrap: the
+  JPEG's left/right edges do not meet. Mirror-blended the 192-column edge bands
+  (new[x] = (col[x] + col[W-1-x]) / 2) so the wrap is exactly C0-continuous.
+- Asset re-encoded q90 4:4:4; manifest pin (bytes/sha256) refreshed; embedded
+  TEXB64 payload replaced in seed and forced into all four builds by the
+  regenerate pipeline (donor blocks overridden); verify compares spans with the
+  same override applied.
+
+## P28 - Asset cache-bust tag (2026-12-29)
+- The server marks /assets/ immutable for a year, so browsers never revalidated
+  2k_jupiter.jpg: windows opened before P27 kept the seamed texture while the
+  pipeline was already correct. Hosted asset URLs now carry ?v=ASSET_TAG; bump
+  the tag on any texture change to invalidate every client at once.
+
+## P29 - Correct-axis seamless blend (2026-12-29)
+- P27's numpy mirror flipped the wrong axis on an (H,W,3) array (a[::-1] =
+  latitude), so the wrap columns were never blended and the seam survived.
+- Redone from the pristine original decoded out of the master attachment:
+  a[:, ::-1] longitude mirror, 192-column edge bands, q90 4:4:4. ASSET_TAG
+  bumped to 29 so every client re-fetches the fixed texture.
+
+## P30 - Cosine-ramp seamless wrap (2026-12-29)
+- P29's constant 50/50 mix kept C0 at the wrap but creased at the band edge
+  (derivative kink) - a faint hairline still read as a seam.
+- Now: 512-column cosine ramp (zero slope at the wrap, zero slope at the band
+  end), left band blended then mirrored onto the right for exact C0 + smooth
+  derivative. ASSET_TAG 30.
+
+## P31 - Narrow mirror zone (2026-12-29)
+- P30's B=512 mirror zone (12.5% of circumference) made the wrap read as a
+  mirrored pair of vortices - wrong, the texture should look unmirrored.
+- The mirror is only a device for exact C0+C1 at the wrap; shrunk to B=96
+  (~2% of circumference, a few pixels on disc). Wrap stays derivative-
+  continuous; everything else is pristine original. ASSET_TAG 31.
+
+## P32 - Jupiter path simplified (2026-12-29)
+- Texture: instead of blending/mirroring a seam zone, rotate the columns so the
+  wrap lands on the smoothest column pair in the image (seam shift s=4089,
+  junction cost 0.67 vs 2.1 at the original wrap) plus a 16-column cosine
+  feather. No mirror zone, no wide cross-fade, no ghost stripe.
+- Shader: rigid sampling. The differential-shear warp (P24/P25) was another
+  artifact source (sheared UV derivative); mesh rotation carries the motion.
+- Net: seven artifact-chasing layers collapsed to one roll + one feather +
+  a plain texture2D. ASSET_TAG 32.

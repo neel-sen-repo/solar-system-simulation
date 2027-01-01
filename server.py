@@ -57,10 +57,39 @@ class Handler(SimpleHTTPRequestHandler):
     def do_HEAD(self):
         self._send(body=False)
 
+    def do_POST(self):
+        # P21: receive blobs (trailer takes) from the app: POST /save?name=x.webm
+        # writes into the workspace one level above the served root.
+        name = 'take.webm'
+        for part in urlparse(self.path).query.split('&'):
+            if part.startswith('name='):
+                name = os.path.basename(unquote(part[5:])) or name
+        data = self.rfile.read(int(self.headers.get('Content-Length') or 0))
+        out = os.path.normpath(os.path.join(self.root, '..', name))
+        with open(out, 'wb') as f:
+            f.write(data)
+        msg = ('%s %d bytes' % (name, len(data))).encode()
+        self.send_response(200)
+        self.send_header('Access-Control-Allow-Origin', '*')
+        self.send_header('Content-Type', 'text/plain; charset=utf-8')
+        self.send_header('Content-Length', str(len(msg)))
+        self.end_headers()
+        self.wfile.write(msg)
+
+    def do_OPTIONS(self):
+        # P21b: preflight for the recorder's POST (a video/webm blob triggers one)
+        self.send_response(204)
+        self.send_header('Access-Control-Allow-Origin', '*')
+        self.send_header('Access-Control-Allow-Methods', 'POST, OPTIONS')
+        self.send_header('Access-Control-Allow-Headers', '*')
+        self.send_header('Content-Length', '0')
+        self.end_headers()
+
     def _send(self, body):
         if urlparse(self.path).path == '/healthz':
             payload = json.dumps({'ok': True, 'time': time.time()}).encode()
             self.send_response(200)
+            self.send_header('Access-Control-Allow-Origin', '*')
             self.send_header('Content-Type', 'application/json')
             self.send_header('Content-Length', str(len(payload)))
             self.end_headers()
@@ -89,6 +118,7 @@ class Handler(SimpleHTTPRequestHandler):
         if self.headers.get('If-None-Match') == etag:
             self.send_response(304)
             self.send_header('ETag', etag)
+            self.send_header('Access-Control-Allow-Origin', '*')
             self.send_header('Cache-Control', self._cache(urlpath))
             self.end_headers()
             return
@@ -104,6 +134,7 @@ class Handler(SimpleHTTPRequestHandler):
             data = gz[1]
             enc = 'gzip'
         self.send_response(200)
+        self.send_header('Access-Control-Allow-Origin', '*')
         self.send_header('Content-Type', self.guess_type(full))
         self.send_header('ETag', etag)
         self.send_header('Cache-Control', self._cache(urlpath))
