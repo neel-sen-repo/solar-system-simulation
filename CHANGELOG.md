@@ -4,6 +4,17 @@ One entry per change. Git log is the patch mechanism; this file is its human-rea
 
 ## Post-seed
 
+- P41 moon color textures: Io, Europa, Ganymede, Callisto and Triton move from flat solid
+  colors to rich equirectangular color maps. Sources are the USGS global mosaics (Io
+  Galileo/Voyager SSI color-merged 1 km, Europa Voyager–Galileo 500 m, Ganymede
+  Voyager–Galileo color 1.4 km, Callisto Galileo/Voyager 1 km, Triton Voyager-2 600 m);
+  the mono / partial-coverage tifs were processed for exposure and color (Europa and
+  Callisto colorized from luminance, Ganymede and Triton contrast-boosted, Io
+  saturation-lifted) into 2048×1024 JPGs, embedded in `TEXB64`, sha256-pinned in
+  `manifest.json` and wired via `map:`; ASSET_TAG 32→34. `tools/slim.py` verifies all 20
+  pins; deeplink / panel / quality-tier suites pass (27/46/21). See `TEXTURES.md` for
+  sources + processing. Note: rendered brightness also depends on the auto-exposure iris
+  (`autoExp`) — uncheck it to lock exposure at 1.0 and judge true albedo.
 - P40 panel declutter (UX): the control panel drops from ~21 controls to ~10 basic rows.
   Pause/Trails/Guides/Labels become a compact icon-toggle row (glyph + tooltip; the
   checkboxes keep their ids so all wiring is untouched, and Space now dispatches change

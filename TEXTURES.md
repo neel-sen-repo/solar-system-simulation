@@ -1,0 +1,109 @@
+# Texture inventory & upgrade plan
+
+Current texture set, the latest/best color source per object (with dates), and the
+upgrade priority. Research date: 2027-01-01. This file is the reference for the
+texture-upgrade passes.
+
+## Status after the 2027-01-01 moon pass
+- **5 moons upgraded to rich color textures** — Io, Europa, Ganymede, Callisto, Triton —
+  sourced from USGS global mosaics, processed to well-exposed equirectangular JPGs,
+  embedded in `TEXB64`, pinned in `manifest.json` (sha256), and wired via `map:` in the
+  body entries. `ASSET_TAG` bumped 32 → 34.
+- Remaining flat-color bodies: **the Moon, Titan, Phobos, Deimos** (moons) and the flat
+  **Uranus / Neptune** (planets).
+
+## Why the render can still look dull
+- **Titan, Phobos, Deimos and the Moon render as flat solid colors** (no texture).
+- **Uranus (21 KB) and Neptune (38 KB)** Solar-System-Scope textures are nearly flat —
+  almost no banding or detail.
+- SSO's stylized look is tuned for game art; the MESSENGER / Cassini / Juno / LRO
+  products below are *scientifically* color-enhanced and considerably richer.
+- Earth is already Blue Marble NG (not the dull one); the Sun is shader-driven from a
+  luminance map + AIA band uniforms (not a photographic texture target).
+- **Rendered brightness also depends on the app's auto-exposure iris** (the *Auto exp*
+  toggle, `autoExp`). Framed against dark space the iris can under-expose a target, so a
+  rich texture can still read dark on screen. Unchecking *Auto exp* locks exposure at 1.0
+  and shows true albedo — use that when judging texture quality.
+
+## Current textures (embedded in `TEXB64`; `tools/slim.py` writes `assets/` at build)
+| File | Source | Used for |
+|---|---|---|
+| `2k_sun.jpg` | Solar System Scope | Sun shader luminance map (AIA 171/304 bands) |
+| `2k_mercury.jpg` | Solar System Scope | Mercury (grey-brown) |
+| `2k_venus_atmosphere.jpg` | Solar System Scope | Venus |
+| `2k_earth_daymap.jpg` | NASA Blue Marble NG | Earth day side |
+| `2k_earth_clouds.jpg` | Solar System Scope | Earth cloud layer |
+| `earth_night_1k.jpg`, `earth_spec_1k.jpg` | NASA | Earth night lights / specular |
+| `2k_moon.jpg` | Solar System Scope | Moon |
+| `2k_mars.jpg` | Solar System Scope | Mars |
+| `2k_jupiter.jpg` | Solar System Scope | Jupiter |
+| `2k_saturn.jpg`, `2k_saturn_ring_alpha.png` | Solar System Scope | Saturn + rings |
+| `2k_uranus.jpg`, `2k_neptune.jpg` | Solar System Scope | Ice giants (flat) |
+| `2k_io.jpg`, `2k_europa.jpg`, `2k_ganymede.jpg`, `2k_callisto.jpg`, `2k_triton.jpg` | USGS global mosaics (processed — see below) | Io / Europa / Ganymede / Callisto / Triton — **rich color maps (2027-01-01)** |
+| `milkyway_eso.jpg` | ESO Milky Way panorama | Sky background |
+
+## Moon texture pass (2027-01-01) — sources & processing
+The USGS `.tif` mosaics are raw, partly mono, or partial-coverage. Each was processed
+into a rich, well-exposed 2048×1024 equirectangular JPG before embedding:
+
+| Moon | USGS source | Processing applied |
+|---|---|---|
+| Io | Io Galileo/Voyager SSI color-merged global mosaic 1 km | autocontrast + saturation (vivid sulfur yellows/oranges) |
+| Europa | Europa Voyager–Galileo global mosaic 500 m (mono) | mono → ivory colorize + lineae contrast |
+| Ganymede | Ganymede Voyager–Galileo color mosaic 1.4 km | autocontrast + saturation |
+| Callisto | Callisto Galileo/Voyager global mosaic 1 km (mono) | mono → warm-grey colorize + brightness lift |
+| Triton | Triton Voyager 2 global color mosaic 600 m (partial coverage) | gentle highlight compression (Voyager-2 sunlit-only source) |
+
+**Rendered check (exposure locked 1.0, sun-aligned):** Io and Callisto read rich and
+detailed; Europa and Ganymede read muted-but-detailed (their real albedo is low-contrast);
+Triton reads bright (its nitrogen-ice surface is genuinely high-albedo — a highlight-
+compression follow-up is possible). With *Auto exp* on, the iris can darken Europa /
+Ganymede against space; that is the exposure system, not the texture.
+
+## Tally — latest & best color per object
+
+### Planets + Sun
+| Object | Current | Latest & best color available | Last update |
+|---|---|---|---|
+| Sun | SSO `2k_sun.jpg` → shader luminance map | SDO AIA/HMI live UV + continuum | **Live — updated daily** (Dec 2026) |
+| Mercury | SSO `2k_mercury.jpg` | MESSENGER color global base map (PDS full-res); **BepiColombo MPO color mapping in orbit** | 2013-03-08 full-res; **BepiColombo MOI 2026-11-21, ongoing** |
+| Venus | SSO `2k_venus_atmosphere.jpg` | MESSENGER flyby natural-color composite; Venus Express VIRTIS; Akatsuki UV | 2007–2010; Akatsuki ongoing |
+| Earth | Blue Marble NG daymap + clouds + night + spec | Blue Marble Next Generation monthly (2004, 500 m/px) | 2004 imagery; dataset page updated Dec 2025 |
+| Mars | SSO `2k_mars.jpg` | MRO CTX global mosaic V01 (5 m/px, Murray Lab) + MARCI daily color | CTX V01 **2023**; MARCI ongoing (2025–26) |
+| Jupiter | SSO `2k_jupiter.jpg` | JunoCam RGB enhanced color (citizen-processed, CC BY) + Eichstädt global composites | PJ69 **2025-01-28**, PJ73 **2025-06-08**; ongoing |
+| Saturn | SSO `2k_saturn.jpg` + ring alpha | Cassini farewell natural-color mosaic (42 RGB WAC) + Grand Finale ring color | **2017-09-13** imagery |
+| Uranus | SSO `2k_uranus.jpg` (flat) | Voyager 2 true color; HST WFC3/ACS composite | Voyager 1986; HST released Feb 2020 |
+| Neptune | SSO `2k_neptune.jpg` (flat) | Voyager 2; HST 2018 storm composite | Voyager 1989; HST Feb 2020 |
+
+### Moons (5 textured 2027-01-01; Moon / Titan / Phobos / Deimos still solid)
+| Moon | Status | Latest & best color | Last update |
+|---|---|---|---|
+| Moon | ⬜ solid | LRO LROC WAC Hapke color mosaic — new version (EXR/TIFF, better dynamic range + polar detail) | **Dec 2025** (2019 original 2k also available) |
+| Io | ✅ textured | USGS Io Galileo SSI color-merged global mosaic 1km | ~2009 (imagery 1996–2000) |
+| Europa | ✅ textured | USGS Europa Voyager–Galileo global mosaic 500m + natural color | 2010 (imagery 1996–2000) |
+| Ganymede | ✅ textured | USGS Ganymede Voyager–Galileo color mosaic 1.4km + controlled color photomosaic | ~2009–2010 (2002 photomosaic) |
+| Callisto | ✅ textured | USGS Callisto Galileo/Voyager global mosaic 1km | ~2009 (imagery 1996–2000) |
+| Titan | ⬜ solid | Cassini natural color (PIA21624) + false color | Mar 2017 imagery — needs global composite |
+| Triton | ✅ textured | USGS Triton Voyager 2 global color mosaic 600m ("best-ever") | USGS 2014-08-21 (imagery 1989) |
+| Phobos/Deimos | ⬜ solid | HiRISE color (Phobos 2008-03-23 @6 m/px; Deimos 2009-02-21 @20 m/px); Viking color | 2008–2009; Viking 1976–80 — HiRISE not global |
+
+## Upgrade priority (remaining)
+1. ~~**8 moons → color textures**~~ — **5 DONE 2027-01-01** (Io/Europa/Ganymede/Callisto/
+   Triton from USGS mosaics). Remaining moons: Titan (needs a global composite),
+   Phobos/Deimos (HiRISE not global), Moon (LRO Dec 2025 map is ready to map).
+2. Replace flat **Uranus/Neptune** with Voyager/HST color.
+3. **Mercury** → MESSENGER color base map (swap in BepiColombo MPO data when released).
+4. **Jupiter/Saturn** → JunoCam 2025 / Cassini 2017 composites.
+5. **Moon** → LRO Dec 2025 color map.
+
+## Notes
+- **Licenses:** NASA/USGS mostly public domain; Solar System Scope CC BY 4.0; JunoCam
+  citizen processing CC BY; **BepiColombo is CC BY-SA 3.0 IGO** (share-alike).
+- **Worth watching:** BepiColombo's MPO entered Mercury orbit **2026-11-21**; its
+  visible+IR color mapping is underway, so fresher Mercury color will land through 2027.
+- **Equirectangular readiness:** USGS global mosaics, Blue Marble NG, the LRO CGI-kit
+  Moon map, and the Cassini farewell mosaic map cleanly onto spheres; JunoCam/JWST/HST
+  single views and HiRISE moons need compositing/reprojection first.
+- **phys.org Mercury image** ("Caloris in Color") is the MESSENGER full-disk
+  enhanced-color mosaic (credit NASA/JHUAPL/Carnegie; data ~2013-02-15) — the same
+  color-base-map family listed above for Mercury.

@@ -150,6 +150,56 @@
       "source": "derived ocean/spec mask - regenerate from daymap at build time",
       "license": "derived",
       "url": null
+    },
+    {
+      "key": "2k_io.jpg",
+      "tier": "2k",
+      "mime": "image/jpeg",
+      "bytes": 580184,
+      "sha256": "77d1b32cfbd639e7f8c64f00d72f4246e90038cda2aed9189d6e8b2ad859a8b5",
+      "source": "USGS Io Galileo SSI / Voyager Color Merged Global Mosaic 1km, color-enhanced",
+      "license": "public domain",
+      "url": "https://planetarymaps.usgs.gov/mosaic/Io_GalileoSSI-Voyager_Global_Mosaic_ClrMerge_1km.tif"
+    },
+    {
+      "key": "2k_europa.jpg",
+      "tier": "2k",
+      "mime": "image/jpeg",
+      "bytes": 498978,
+      "sha256": "ce9590e038414913d4f2551a975a4bb8f7612d832184f0b4e28a80197eff3def",
+      "source": "USGS Europa Voyager-Galileo SSI Global Mosaic 500m (2010), mono -> cream colorize",
+      "license": "public domain",
+      "url": "https://planetarymaps.usgs.gov/mosaic/Europa_Voyager_GalileoSSI_global_mosaic_500m.tif"
+    },
+    {
+      "key": "2k_ganymede.jpg",
+      "tier": "2k",
+      "mime": "image/jpeg",
+      "bytes": 524623,
+      "sha256": "d55098164e6438a103fe40db85ab7c29b55ff388be18b72ece6424e8bd6e7607",
+      "source": "USGS Ganymede Voyager-Galileo SSI Color Global Mosaic 1.4km, saturation-boosted",
+      "license": "public domain",
+      "url": "https://planetarymaps.usgs.gov/mosaic/Ganymede_Voyager_GalileoSSI_Global_ClrMosaic_1435m.tif"
+    },
+    {
+      "key": "2k_callisto.jpg",
+      "tier": "2k",
+      "mime": "image/jpeg",
+      "bytes": 542254,
+      "sha256": "036437ee3ae3bff7fb7d5717ee4b4e1c8e653444cd50e3d5eee61bf578bab8b4",
+      "source": "USGS Callisto Galileo/Voyager Global Mosaic 1km, mono -> warm colorize + lift",
+      "license": "public domain",
+      "url": "https://planetarymaps.usgs.gov/mosaic/Callisto_Voyager_GalileoSSI_global_mosaic_1km.tif"
+    },
+    {
+      "key": "2k_triton.jpg",
+      "tier": "2k",
+      "mime": "image/jpeg",
+      "bytes": 272031,
+      "sha256": "b94d193bc2c29df3c56d02fe6bc21a434baa66ccd8983a5a1d42891df68f8d27",
+      "source": "USGS Triton Voyager 2 Global Color Mosaic 600m (2014), highlight-compressed",
+      "license": "public domain",
+      "url": "https://planetarymaps.usgs.gov/mosaic/Triton_Voyager2_ClrMosaic_GlobalFill_600m.tif"
     }
   ]
 }
