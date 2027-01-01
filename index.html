@@ -2300,11 +2300,12 @@ const CAP = (() => {
       const ext = gl.getExtension('WEBGL_debug_renderer_info');
       if (ext) gpu = String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || '');
       maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096;
+      try { const lc = gl.getExtension('WEBGL_lose_context'); if (lc) lc.loseContext(); } catch (_) {}   // P37: release the probe context
     }
   } catch (_) {}
   const phoneGpu = /Adreno|Mali|PowerVR|Immortalis|Xclipse|Apple A\d/i.test(gpu);
   let tier = 'high';
-  if ((coarse && small) || phoneGpu || maxTex <= 4096 || cores <= 4) tier = 'lite';
+  if ((coarse && small) || phoneGpu || maxTex <= 4096 || (cores <= 4 && coarse)) tier = 'lite';   // P37: 4-thread desktops fall through to mid, not lite
   else if (coarse || mem <= 4 || cores <= 6) tier = 'mid';
   return { tier, dpr, cores, mem, gpu };
 })();
@@ -3348,18 +3349,22 @@ let qualityMode = QPARAM ? 'fixed' : 'auto';
 let curTier = TIER0;
 let fpsLast = performance.now(), fpsTime = 0, fpsFrames = 0, fpsSteps = 0;
 let fpsLow = 0, guardStart = 0;   // P36: low-window streak + post-intro grace
+let recordingActive = false;             // P37: guard pauses while the recorder captures
 function applyQuality(t, adapted){
   curTier = t;
   const q = QUALITY[t];
-  renderer.setPixelRatio(Math.min(devicePixelRatio, q.dprCap));
+  const pr = Math.min(devicePixelRatio, q.dprCap);
+  renderer.setPixelRatio(pr);
   renderer.setSize(innerWidth, innerHeight);
+  composer.setPixelRatio(pr); composer.setSize(innerWidth, innerHeight);   // P37: post chain must follow the tier ratio
   for (const rt of [composer.renderTarget1, composer.renderTarget2]){ rt.samples = q.samples; rt.dispose(); }
   sunLight.shadow.mapSize.set(q.shadow, q.shadow);
   if (sunLight.shadow.map){ sunLight.shadow.map.dispose(); sunLight.shadow.map = null; }
   for (const s of STAR_LAYERS) s.g.setDrawRange(0, Math.max(1, Math.round(s.n * q.stars)));
-  scene.traverse(o => { const m = o.material; if (!m) return;
-    for (const k of ['map', 'emissiveMap', 'normalMap']){
-      const tx = m[k]; if (tx){ tx.anisotropy = q.aniso; tx.needsUpdate = true; } } });
+  const ANISO_KEYS = ['map', 'emissiveMap', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap'];
+  scene.traverse(o => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+    for (const m of ms) for (const k of ANISO_KEYS){
+      const tx = m[k]; if (tx && tx.anisotropy !== q.aniso){ tx.anisotropy = q.aniso; tx.needsUpdate = true; } } });   // P37: only re-upload changed maps
   qualitySel.value = qualityMode === 'auto' ? 'auto' : t;
   qualitySel.title = 'Quality: ' + q.label + ' (probed ' + CAP.tier.toUpperCase() + ') - '
     + (CAP.gpu || 'GPU unknown') + ' | ' + CAP.cores + ' threads | DPR ' + CAP.dpr + ' | ' + CAP.mem + ' GB';
@@ -3401,8 +3406,10 @@ document.getElementById('recBtn').onclick = ()=>{
   const chunks = [];
   rec.ondataavailable = e => chunks.push(e.data);
   rec.onstop = ()=>{
+    recordingActive = false;
     camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix();
-    renderer.setSize(innerWidth, innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); composer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    const _pr = Math.min(devicePixelRatio, QUALITY[curTier].dprCap);   // P37: restore the active tier's ratio
+    renderer.setSize(innerWidth, innerHeight); renderer.setPixelRatio(_pr); composer.setPixelRatio(_pr);
     renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
     stopTrailer();
     const blob = new Blob(chunks, { type:'video/webm' });
@@ -3428,6 +3435,7 @@ document.getElementById('recBtn').onclick = ()=>{
       .then(t => { sv.textContent = 'Saved to workspace: ' + t; })
       .catch(()=>{});
   };
+  recordingActive = true;
   rec.start();
   const btn = document.getElementById('recBtn');
   btn.textContent = 'Recording... ' + Math.ceil(remain) + 's';
@@ -3764,12 +3772,13 @@ if (window.__texHidden) introGate();   // embedded mode hid the loader synchrono
 function animate(){
   requestAnimationFrame(animate);
   const dtRaw = Math.min(clock.getDelta(), 0.1);
-  // P35: adaptive quality guard - 3 s measurement windows; measured FPS < 40 sheds
-  // one tier (then the flare pass) while the tab is visible and the intro is over.
+  // P35/P36/P37: adaptive quality guard - 3 s measurement windows; measured FPS < 40
+  // sheds one tier (then the flare pass) while the tab is visible, the intro is over,
+  // and the recorder is not capturing. Two consecutive low windows per step (P36).
   {
     const nowP = performance.now();
     const wallDt = nowP - fpsLast; fpsLast = nowP;
-    if (qualityMode === 'auto' && window.__introDone && document.visibilityState === 'visible' && fpsSteps < 3){
+    if (qualityMode === 'auto' && window.__introDone && document.visibilityState === 'visible' && !recordingActive && fpsSteps < 3){
       if (!guardStart) guardStart = nowP;                 // P36: grace starts on first eligible frame
       else if (nowP - guardStart > 5000){                 // P36: 5 s settle after intro/tab-resume
         fpsTime += wallDt; fpsFrames++;
@@ -3781,12 +3790,12 @@ function animate(){
             if (fpsLow >= 2){
               fpsLow = 0;
               const i = QORDER.indexOf(curTier);
-              if (i >= 0 && i < QORDER.length - 1) applyQuality(QORDER[i + 1], true);
+              if (i >= 0 && i < QORDER.length - 1){ applyQuality(QORDER[i + 1], true); fpsSteps++; }
               else if (flarePass.enabled){
                 flarePass.enabled = false; document.getElementById('fxFlare').checked = false;
-                toastMsg('Quality adapted -> Lite (flare off)');
+                toastMsg('Quality adapted -> Lite (flare off)'); fpsSteps++;
               }
-              fpsSteps++;
+              else fpsSteps = 3;   // P37: already at the floor - stop re-evaluating
             }
           } else fpsLow = 0;
         }

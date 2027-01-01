@@ -4,6 +4,21 @@ One entry per change. Git log is the patch mechanism; this file is its human-rea
 
 ## Post-seed
 
+- P37 review-fix batch for the quality tiers (two-agent code review of P35/P36).
+  (1) `applyQuality` now drives the composer as well: `composer.setPixelRatio(pr)` +
+  `composer.setSize(...)` — EffectComposer snapshots `_pixelRatio` at construction, so
+  before this the post chain kept rendering at the FIRST tier's ratio after any tier
+  change (soft/stretched output on high-DPR screens; the resize handler kept the stale
+  ratio forever). (2) Recorder: the adaptive guard pauses while capturing
+  (`recordingActive`), and `rec.onstop` restores the ACTIVE tier's pixel ratio instead
+  of a hardcoded 2. (3) Probe: the `cores <= 4` lite rule is gated on coarse pointer —
+  a 4-thread desktop lands on Good, not Lite; the probe's WebGL context is released
+  (`WEBGL_lose_context`) after reading params. (4) Anisotropy sweep handles array
+  materials, covers roughness/metalness/ao maps, and only re-uploads textures whose
+  anisotropy actually changes (no needless 2K re-upload hitch on same-tier re-apply).
+  (5) Guard dead-end made explicit: once Lite + flare-off are both spent, `fpsSteps`
+  caps at 3 instead of re-evaluating every window. Unit mirror updated and moved to
+  `tools/quality-tier-test.js` (21/21 pass).
 - P36 guard hysteresis + neutral probe defaults (fixes P35 tier drift). Desktop
   sessions silently dropped below Best two ways: (1) a single 3 s window containing
   post-intro jank (shader compiles, exposure settling, GC) could step a tier down -
