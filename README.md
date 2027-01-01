@@ -69,7 +69,7 @@ urls resolve, but all 10 have drifted from their pins — the embedded payloads 
 re-encoded, visually verified ones — so pins win and drift is reported, not silently
 accepted. Quality tiers are live (P35): a synchronous capability probe (pointer
 type, core/memory counts, GPU name, max texture size, DPR) picks **Best / Good / Lite**
-at startup, an adaptive guard steps a tier down when measured FPS stays under 40, and
+at startup, an adaptive guard steps a tier down after two consecutive sub-40 fps windows (5 s settle grace), and
 `?quality=best|good|lite` pins a tier (panel: Render -> Quality).
 
 ## History policy

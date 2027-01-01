@@ -2289,8 +2289,8 @@ const QPARAM = ({ best:'high', high:'high', good:'mid', mid:'mid', lite:'lite' }
   new URLSearchParams(location.search).get('quality') || ''] || null;
 const CAP = (() => {
   const dpr = window.devicePixelRatio || 1;
-  const cores = navigator.hardwareConcurrency || 4;
-  const mem = navigator.deviceMemory || 4;
+  const cores = navigator.hardwareConcurrency || 8;   // P36: API-less browsers stay neutral
+  const mem = navigator.deviceMemory || 8;            // (Firefox/Safari lack deviceMemory)
   const coarse = !!(window.matchMedia && matchMedia('(pointer:coarse)').matches);
   const small = Math.min(screen.width || 1e4, screen.height || 1e4) < 560;
   let gpu = '', maxTex = 4096;
@@ -3347,6 +3347,7 @@ const QORDER = ['high', 'mid', 'lite'];
 let qualityMode = QPARAM ? 'fixed' : 'auto';
 let curTier = TIER0;
 let fpsLast = performance.now(), fpsTime = 0, fpsFrames = 0, fpsSteps = 0;
+let fpsLow = 0, guardStart = 0;   // P36: low-window streak + post-intro grace
 function applyQuality(t, adapted){
   curTier = t;
   const q = QUALITY[t];
@@ -3360,16 +3361,16 @@ function applyQuality(t, adapted){
     for (const k of ['map', 'emissiveMap', 'normalMap']){
       const tx = m[k]; if (tx){ tx.anisotropy = q.aniso; tx.needsUpdate = true; } } });
   qualitySel.value = qualityMode === 'auto' ? 'auto' : t;
-  qualitySel.title = 'Probed ' + CAP.tier.toUpperCase() + ' - ' + (CAP.gpu || 'GPU unknown')
-    + ' | ' + CAP.cores + ' threads | DPR ' + CAP.dpr + ' | ' + CAP.mem + ' GB';
+  qualitySel.title = 'Quality: ' + q.label + ' (probed ' + CAP.tier.toUpperCase() + ') - '
+    + (CAP.gpu || 'GPU unknown') + ' | ' + CAP.cores + ' threads | DPR ' + CAP.dpr + ' | ' + CAP.mem + ' GB';
   if (adapted) toastMsg('Quality adapted -> ' + q.label);
 }
 qualitySel.onchange = e => {
   qualityMode = e.target.value === 'auto' ? 'auto' : 'fixed';
   applyQuality(e.target.value === 'auto' ? CAP.tier : e.target.value);
-  fpsTime = 0; fpsFrames = 0; fpsSteps = 0;   // re-arm the adaptive guard
+  fpsTime = 0; fpsFrames = 0; fpsSteps = 0; fpsLow = 0; guardStart = 0;   // re-arm the guard
 };
-document.addEventListener('visibilitychange', () => { fpsTime = 0; fpsFrames = 0; fpsLast = performance.now(); });
+document.addEventListener('visibilitychange', () => { fpsTime = 0; fpsFrames = 0; fpsLow = 0; guardStart = 0; fpsLast = performance.now(); });
 applyQuality(TIER0);
 
 // ---- Hide/show control panel (button or H key) ----
@@ -3769,18 +3770,25 @@ function animate(){
     const nowP = performance.now();
     const wallDt = nowP - fpsLast; fpsLast = nowP;
     if (qualityMode === 'auto' && window.__introDone && document.visibilityState === 'visible' && fpsSteps < 3){
-      fpsTime += wallDt; fpsFrames++;
-      if (fpsTime >= 3000){
-        const fps = fpsFrames * 1000 / fpsTime;
-        fpsTime = 0; fpsFrames = 0;
-        if (fps < 40){
-          const i = QORDER.indexOf(curTier);
-          if (i >= 0 && i < QORDER.length - 1) applyQuality(QORDER[i + 1], true);
-          else if (flarePass.enabled){
-            flarePass.enabled = false; document.getElementById('fxFlare').checked = false;
-            toastMsg('Quality adapted -> Lite (flare off)');
-          }
-          fpsSteps++;
+      if (!guardStart) guardStart = nowP;                 // P36: grace starts on first eligible frame
+      else if (nowP - guardStart > 5000){                 // P36: 5 s settle after intro/tab-resume
+        fpsTime += wallDt; fpsFrames++;
+        if (fpsTime >= 3000){
+          const fps = fpsFrames * 1000 / fpsTime;
+          fpsTime = 0; fpsFrames = 0;
+          if (fps < 40){
+            fpsLow++;                                     // P36: hysteresis - two in a row
+            if (fpsLow >= 2){
+              fpsLow = 0;
+              const i = QORDER.indexOf(curTier);
+              if (i >= 0 && i < QORDER.length - 1) applyQuality(QORDER[i + 1], true);
+              else if (flarePass.enabled){
+                flarePass.enabled = false; document.getElementById('fxFlare').checked = false;
+                toastMsg('Quality adapted -> Lite (flare off)');
+              }
+              fpsSteps++;
+            }
+          } else fpsLow = 0;
         }
       }
     }

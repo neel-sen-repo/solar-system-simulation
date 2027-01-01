@@ -4,6 +4,16 @@ One entry per change. Git log is the patch mechanism; this file is its human-rea
 
 ## Post-seed
 
+- P36 guard hysteresis + neutral probe defaults (fixes P35 tier drift). Desktop
+  sessions silently dropped below Best two ways: (1) a single 3 s window containing
+  post-intro jank (shader compiles, exposure settling, GC) could step a tier down -
+  the guard now waits a 5 s grace after intro/tab-resume and requires TWO consecutive
+  sub-40 fps windows before shedding (a good window resets the streak); (2) browsers
+  without `navigator.deviceMemory`/`hardwareConcurrency` (Firefox, Safari) defaulted
+  to 4 GB / 4 cores, demoting every desktop to Good - unknowns now default to a
+  neutral 8. The Quality select tooltip shows the ACTIVE tier ("Quality: Good
+  (probed HIGH) - ..."), not just the probe verdict. A/B-rendered the pre-P35 and
+  P35-Best sun close-ups to confirm the Best tier is pixel-faithful to P34.
 - P35 capability probe + quality tiers (Best / Good / Lite). Mobile was jittery because
   fill-rate, not assets: a phone at DPR 3 was rendering ~9x the pixels of DPR 1 through
   8x MSAA, 2048 shadows, full starfield and the anamorphic flare. A synchronous probe
