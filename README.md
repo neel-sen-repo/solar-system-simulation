@@ -32,6 +32,19 @@ First visit plays a themed texture loader ("arriving: Saturn…"), then a once-p
 opening cinematic: title card + Sun-to-system flythrough. Click or Esc skips; the Hero shot
 dropdown replays it ("Intro flythrough").
 
+Deep links and URL parameters:
+
+- `?focus=<name>` — skip the intro and frame that world on arrival (planets, major moons,
+  Sun; case-insensitive, e.g. `?focus=saturn`, `?focus=Moon`). Unknown names toast.
+- `?quality=best|good|lite` — pin a quality tier (panel: Render → Quality).
+- `?seed=<n|random>` — pick the procedural layout (planet phases, moons, belt, stars).
+- `?start=earth` — open on the night-side Earth shot instead of the ISS cam.
+- `?shot=<n>` — jump straight to a Hero shot (intro counts as seen).
+- `?assets=embedded` — force the embedded texture payload (default: hosted over http).
+
+Social preview: sharing the link renders a 1200×630 card (OpenGraph + Twitter
+summary_large_image; image generated in-app, `og-image.png` at the repo root).
+
 ## Layout
 
 | Path | Role |
@@ -43,6 +56,10 @@ dropdown replays it ("Intro flythrough").
 | `tools/regenerate.py` | rebuilds the four builds from the pass-2 master + patches (legacy path) |
 | `tools/slim.py` | Vercel build step: materialise `assets/` from embedded payloads, slim `index.html` |
 | `tools/verify.py` | markers / donor hashes / `node --check` / cross-build identity |
+| `tools/quality-tier-test.js` | P35-P37 unit tests: capability probe + adaptive guard mirror |
+| `tools/deeplink-test.js` | P39 unit tests: `?focus` matching + intro gate (names from source) |
+| `tools/ogcard-test.js` | P39 system tests: OG/Twitter meta tags + og-image.png integrity |
+| `og-image.png` | 1200×630 social preview card (og:image / twitter:image) |
 | `tools/legacy/apply_patches.py` | provenance: the P1–P11 diff scripts |
 | `CHANGELOG.md` | human-readable history index |
 

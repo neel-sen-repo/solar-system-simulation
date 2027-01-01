@@ -3,6 +3,18 @@
 <head>
 <meta charset="utf-8">
 <title>Solar System - Cinematic</title>
+<meta name="description" content="A cinematic, physically accurate solar system in your browser - real textures, live ISS camera feed, and a film-quality intro flythrough.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Solar System - Cinematic">
+<meta property="og:description" content="A cinematic, physically accurate solar system in your browser - real textures, live ISS camera feed, and a film-quality intro flythrough.">
+<meta property="og:url" content="https://ns-solar-system.vercel.app/">
+<meta property="og:image" content="https://ns-solar-system.vercel.app/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Solar System - Cinematic">
+<meta name="twitter:description" content="A cinematic, physically accurate solar system in your browser - real textures, live ISS camera feed, and a film-quality intro flythrough.">
+<meta name="twitter:image" content="https://ns-solar-system.vercel.app/og-image.png">
 <style>
   body { margin:0; overflow:hidden; background:#000; font-family:Segoe UI, sans-serif; color:#cfd8ff; }
   #ui { position:fixed; top:10px; left:10px; background:rgba(10,14,30,.75); padding:12px 14px; border-radius:10px; z-index:10; font-size:13px; line-height:1.9; }
@@ -3568,6 +3580,19 @@ let lastTrailPush = 0;
 // ---- pass 2: mode chip, time/pause keys, coach toast ----
 const chip = document.getElementById('modeChip');
 const toast = document.getElementById('coachToast');
+
+// ---- P39: deep links - ?focus=<name> skips the intro and frames that body on arrival.
+// Names match case-insensitively against every focus target (planets, moons, Sun);
+// an unknown name keeps the default view and toasts instead of failing silently. ----
+let pendingFocus = -1;
+{
+  const fq = (QS.get('focus') || '').trim();
+  if (fq){
+    const fi = focusTargets.findIndex(t => t.data.name.toLowerCase() === fq.toLowerCase());
+    if (fi >= 0) pendingFocus = fi;
+    else toastMsg('Unknown focus target: "' + fq + '"');
+  }
+}
 function cameraModeName(){
   if (viewpoint.active) return 'Viewpoint: ' + viewpoint.name;
   if (issUI.cam.checked) return 'ISS cam';
@@ -3745,7 +3770,7 @@ const introCard = document.getElementById('introCard');
 let introCardTimer = null;
 function introSeen(){ try { return localStorage.getItem('ss_intro_seen') === '1'; } catch (_) { return true; } }
 function markIntroSeen(){ try { localStorage.setItem('ss_intro_seen', '1'); } catch (_) {} }
-window.__introDone = introSeen() || QS.get('shot') !== null;
+window.__introDone = introSeen() || QS.get('shot') !== null || (QS.get('focus') || '').trim() !== '';   // P39: ?focus skips the intro
 function startIntro(){
   if (INTRO_IDX < 0) return;
   startHeroShot(INTRO_IDX);
@@ -3814,6 +3839,13 @@ function animate(){
   simDays += dt * speed;
 
   sun.rotation.y += (Math.PI*2/25.05) * dt * speed; // real equatorial sidereal rotation: 25.05 days
+
+  // P39: deep link - apply the pending ?focus target once bodies have real positions
+  if (pendingFocus >= 0 && bodies[0].holder.position.lengthSq() > 0){
+    const fi = pendingFocus; pendingFocus = -1;
+    ui.focus.value = String(fi);
+    ui.focus.dispatchEvent(new Event('change'));
+  }
 
   for (const b of bodies){
     const d = b.data;

@@ -4,6 +4,17 @@ One entry per change. Git log is the patch mechanism; this file is its human-rea
 
 ## Post-seed
 
+- P39 deep links + OG/social cards. `?focus=<name>` (planets, major moons, Sun,
+  case-insensitive) skips the intro and frames that world on arrival through the existing
+  focus select; an unknown name toasts instead of failing silently. The intro gate now
+  treats any `?focus` like `?shot` (intro done). Full URL-parameter documentation added
+  to the README. Social preview: meta description + OpenGraph (type/title/description/
+  url/image 1200x630 + declared dimensions) + Twitter summary_large_image tags, and a
+  generated `og-image.png` (Saturn close-up with cinematic title lockup) served from the
+  repo root. Tests: `tools/deeplink-test.js` (27 unit assertions; planet/moon names are
+  extracted from the real PLANETS and findMoon lists so the mirror cannot drift) and
+  `tools/ogcard-test.js` (17 system assertions over HTTP: every meta tag + PNG magic,
+  1200x630 dimensions, size cap).
 - P38 texture-aniso hygiene (reviewer follow-up): textures now carry the tier's
   anisotropy from birth (`tex()` reads `QUALITY[TIER0].aniso` instead of a hard-coded
   16 — hosted builds load images async, after the init sweep), and the tier sweep only
