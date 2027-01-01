@@ -4,6 +4,14 @@ One entry per change. Git log is the patch mechanism; this file is its human-rea
 
 ## Post-seed
 
+- P40 panel declutter (UX): the control panel drops from ~21 controls to ~10 basic rows.
+  Pause/Trails/Guides/Labels become a compact icon-toggle row (glyph + tooltip; the
+  checkboxes keep their ids so all wiring is untouched, and Space now dispatches change
+  so the pause icon stays in sync). Sun band, Hero shot, the Film FX sliders/toggles and
+  the Quality selector move into a collapsed `<details id="advanced">` — hidden, not
+  removed, so the adaptive guard's flare-off, deep links and future presets keep working.
+  "ISS cam (live position)" renamed "Follow ISS (live feed)". Test: `tools/panel-test.js`
+  (46 structural assertions).
 - P39 deep links + OG/social cards. `?focus=<name>` (planets, major moons, Sun,
   case-insensitive) skips the intro and frames that world on arrival through the existing
   focus select; an unknown name toasts instead of failing silently. The intro gate now

@@ -48,6 +48,16 @@ body.letterbox #hint{opacity:0}
 #introTitle{font-size:clamp(30px,7vw,72px);font-weight:300;letter-spacing:.42em;text-indent:.42em;color:#eef4ff;text-shadow:0 0 26px rgba(120,170,255,.55),0 0 90px rgba(90,140,255,.3)}
 #introSub{margin-top:16px;font-size:clamp(11px,1.5vw,15px);letter-spacing:.24em;text-indent:.24em;text-transform:uppercase;color:#8fa6c8}
 #introSkip{position:absolute;bottom:13vh;left:0;right:0;font-size:11px;letter-spacing:.1em;color:#5a668a}
+/* P40: compact icon toggles + collapsible advanced section */
+.iconRow{display:flex;gap:6px;margin:8px 0 2px}
+.iconToggle{position:relative;display:inline-flex;align-items:center;justify-content:center;width:36px;height:28px;border:1px solid #2a3560;border-radius:6px;cursor:pointer;color:#8fa3d9;user-select:none}
+.iconToggle input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.iconToggle .glyph{font-size:14px;pointer-events:none}
+.iconToggle.on{background:#3b4d8f;color:#fff;border-color:#5a6fd0}
+.iconToggle:focus-within{outline:1px solid #5a6fd0;outline-offset:1px}
+#advanced{margin-top:8px;border-top:1px solid #2a3560;padding-top:6px}
+#advanced summary{cursor:pointer;color:#8fa3d9;font-size:12px;letter-spacing:.04em}
+#advanced[open] summary{margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -65,19 +75,22 @@ body.letterbox #hint{opacity:0}
 <div id="ui" style="display:none">
   <div><b>Solar System</b> - cinematic build</div>
   <label>Speed <input id="speed" type="range" min="0" max="1000" step="1" value="575"> <span id="speedval">1.0 hrs/sec</span></label><br>
-  <label><input id="pause" type="checkbox"> Pause</label>
-  <label><input id="trails" type="checkbox" checked> Trails</label>
-  <label><input id="guides" type="checkbox"> Orbit guides</label>
-  <label><input id="labels" type="checkbox" checked> Labels</label><br>
+  <span class="iconRow">
+    <span class="iconToggle" title="Pause (Space)"><input id="pause" type="checkbox"><span class="glyph">⏸</span></span>
+    <span class="iconToggle" title="Motion trails"><input id="trails" type="checkbox" checked><span class="glyph">≋</span></span>
+    <span class="iconToggle" title="Orbit guides"><input id="guides" type="checkbox"><span class="glyph">◎</span></span>
+    <span class="iconToggle" title="Labels"><input id="labels" type="checkbox" checked><span class="glyph">Aa</span></span>
+  </span><br>
   <label>Focus <select id="focus"><option value="-1">Free camera</option></select></label><br>
-  <label>Hero shot <select id="heroShot"><option value="-1">- fly a setpiece -</option></select></label><br>
   <button id="trailerBtn">Play trailer</button>
   <button id="recBtn">Record video (16:10)</button>
   <button id="hideUiBtn">Hide panel (H)</button>
-  <label style="display:block;margin-top:6px"><input id="issCam" type="checkbox"> ISS cam (live position)</label>
+  <label style="display:block;margin-top:6px"><input id="issCam" type="checkbox"> Follow ISS (live feed)</label>
   <div id="issStatus" style="font-size:10px;color:#8fa3d9;min-height:13px"></div>
-  <label style="display:block;margin-top:6px">Sun band <select id="sunBand"><option value="0">White light</option><option value="1" selected>AIA 171 &Aring;</option><option value="2">AIA 304 &Aring;</option></select></label><br>
-  <div style="margin-top:8px;border-top:1px solid #2a3560;padding-top:6px">
+  <details id="advanced">
+    <summary>Advanced</summary>
+    <label style="display:block;margin-top:6px">Hero shot <select id="heroShot"><option value="-1">- fly a setpiece -</option></select></label><br>
+    <label style="display:block;margin-top:6px">Sun band <select id="sunBand"><option value="0">White light</option><option value="1" selected>AIA 171 &Aring;</option><option value="2">AIA 304 &Aring;</option></select></label><br>
     <b>Film FX</b> (toggle to compare)<br>
     <label>Bloom <input id="fxBloom" type="range" min="0" max="1.5" step="0.05" value="0.55"></label><br>
     <label><input id="autoExp" type="checkbox" checked> Auto exposure</label><br>
@@ -88,7 +101,7 @@ body.letterbox #hint{opacity:0}
     <label><input id="fxVig" type="checkbox" checked> Vignette</label>
     <label><input id="fxGrain" type="checkbox" checked> Grain</label><br>
     <label>Quality <select id="qualitySel"><option value="auto">Auto (probed)</option><option value="high">Best</option><option value="mid">Good</option><option value="lite">Lite</option></select></label>
-  </div>
+  </details>
 </div>
 <button id="showUiBtn" style="position:fixed;top:10px;left:10px;z-index:20">Show panel (H)</button>
 <div id="modeChip">Free camera · 1.0 hrs/s</div>
@@ -3343,6 +3356,14 @@ window.SS = { camera, controls, bodies, framePicked, pickForgiving, findMoon, fi
   stepCheck(ms = 1000){ const s0 = simDays;
     return new Promise(r => setTimeout(() => r((simDays > s0 || ui.pause.checked) ? [] : ['simDays not advancing (dt=0 regression)']), ms)); }
 };
+// ---- P40: icon-toggle visual sync (checkbox state -> .on class) ----
+document.querySelectorAll('.iconToggle').forEach(t => {
+  const inp = t.querySelector('input');
+  const sync = () => t.classList.toggle('on', inp.checked);
+  inp.addEventListener('change', sync);
+  sync();
+});
+
 // ---- FX wiring ----
 document.getElementById('fxBloom').oninput = e => bloomPass.strength = parseFloat(e.target.value);
 document.getElementById('autoExp').onchange = e => { exposureLockUser = !e.target.checked; };
@@ -3621,7 +3642,7 @@ function maybeCoach(){
 }
 window.addEventListener('keydown', e => {
   if (e.target && /INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)) return;
-  if (e.key === ' '){ e.preventDefault(); ui.pause.checked = !ui.pause.checked; updateChip(); }
+  if (e.key === ' '){ e.preventDefault(); ui.pause.checked = !ui.pause.checked; ui.pause.dispatchEvent(new Event('change')); updateChip(); }
   else if (e.key === '[' || e.key === '-'){ ui.speed.value = Math.max(0, +ui.speed.value - 1); ui.speed.oninput(); updateChip(); }
   else if (e.key === ']' || e.key === '+' || e.key === '='){ ui.speed.value = Math.min(+ui.speed.max, +ui.speed.value + 1); ui.speed.oninput(); updateChip(); }
   else if (e.key === '1' || e.key === '2' || e.key === '3'){ startHeroShot(+e.key - 1); }
