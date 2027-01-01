@@ -67,7 +67,10 @@ LoadingManager progress overlay in hosted mode.
 First run: 15/15 assets materialised (10,650,078 bytes = pinned total). All 10 upstream
 urls resolve, but all 10 have drifted from their pins — the embedded payloads are the
 re-encoded, visually verified ones — so pins win and drift is reported, not silently
-accepted. Quality tiers (`?quality=`) are deferred until multi-resolution payloads exist.
+accepted. Quality tiers are live (P35): a synchronous capability probe (pointer
+type, core/memory counts, GPU name, max texture size, DPR) picks **Best / Good / Lite**
+at startup, an adaptive guard steps a tier down when measured FPS stays under 40, and
+`?quality=best|good|lite` pins a tier (panel: Render -> Quality).
 
 ## History policy
 

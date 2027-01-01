@@ -74,7 +74,8 @@ body.letterbox #hint{opacity:0}
     <label><input id="fxFlare" type="checkbox" checked> Anamorphic flare</label><br>
     <label><input id="fxGrade" type="checkbox" checked> Color grade</label>
     <label><input id="fxVig" type="checkbox" checked> Vignette</label>
-    <label><input id="fxGrain" type="checkbox" checked> Grain</label>
+    <label><input id="fxGrain" type="checkbox" checked> Grain</label><br>
+    <label>Quality <select id="qualitySel"><option value="auto">Auto (probed)</option><option value="high">Best</option><option value="mid">Good</option><option value="lite">Lite</option></select></label>
   </div>
 </div>
 <button id="showUiBtn" style="position:fixed;top:10px;left:10px;z-index:20">Show panel (H)</button>
@@ -2277,8 +2278,44 @@ const TEXB64 = {
       t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   } }
+// ---- P35: capability probe + quality tiers ------------------------------------
+// One synchronous probe picks Best / Good / Lite at startup: pixel-ratio cap, MSAA
+// samples, shadow map size, star density and texture anisotropy all follow the tier.
+// The adaptive guard in animate() steps a tier down when measured FPS stays under
+// 40 (auto mode only). ?quality=best|good|lite pins a tier; the panel's Quality
+// select shows and overrides it. GPU names come from WEBGL_debug_renderer_info
+// (some browsers mask them - pointer/core/memory/max-texture signals still tier it).
+const QPARAM = ({ best:'high', high:'high', good:'mid', mid:'mid', lite:'lite' })[
+  new URLSearchParams(location.search).get('quality') || ''] || null;
+const CAP = (() => {
+  const dpr = window.devicePixelRatio || 1;
+  const cores = navigator.hardwareConcurrency || 4;
+  const mem = navigator.deviceMemory || 4;
+  const coarse = !!(window.matchMedia && matchMedia('(pointer:coarse)').matches);
+  const small = Math.min(screen.width || 1e4, screen.height || 1e4) < 560;
+  let gpu = '', maxTex = 4096;
+  try {
+    const gl = document.createElement('canvas').getContext('webgl');
+    if (gl){
+      const ext = gl.getExtension('WEBGL_debug_renderer_info');
+      if (ext) gpu = String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || '');
+      maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096;
+    }
+  } catch (_) {}
+  const phoneGpu = /Adreno|Mali|PowerVR|Immortalis|Xclipse|Apple A\d/i.test(gpu);
+  let tier = 'high';
+  if ((coarse && small) || phoneGpu || maxTex <= 4096 || cores <= 4) tier = 'lite';
+  else if (coarse || mem <= 4 || cores <= 6) tier = 'mid';
+  return { tier, dpr, cores, mem, gpu };
+})();
+const QUALITY = {
+  high: { label:'Best', dprCap:2,   samples:8, shadow:2048, stars:1,    aniso:16 },
+  mid:  { label:'Good', dprCap:1.5, samples:4, shadow:1024, stars:0.7,  aniso:8  },
+  lite: { label:'Lite', dprCap:1,   samples:0, shadow:512,  stars:0.45, aniso:4  },
+};
+const TIER0 = QPARAM || CAP.tier;
 const renderer = new THREE.WebGLRenderer({ antialias:true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, QUALITY[TIER0].dprCap));
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputEncoding = THREE.sRGBEncoding;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -2366,8 +2403,8 @@ const ExposureShader = {
 const composer = new THREE.EffectComposer(renderer);
 // true MSAA inside the post chain: the renderer's antialias flag only affects the default
 // framebuffer, which the composer bypasses — without this, lines and planet edges alias
-composer.renderTarget1.samples = 8;
-composer.renderTarget2.samples = 8;
+composer.renderTarget1.samples = QUALITY[TIER0].samples;   // P35: tier-scaled (8/4/0)
+composer.renderTarget2.samples = QUALITY[TIER0].samples;
 composer.addPass(new THREE.RenderPass(scene, camera));
 const afterimagePass = new THREE.AfterimagePass();          // motion smear (toggle)
 afterimagePass.uniforms['damp'].value = 0.82;
@@ -2493,13 +2530,15 @@ let exposureLockUser = false, exposureLockTrailer = false;
 scene.add(new THREE.AmbientLight(0x223344, 0.35));
 const sunLight = new THREE.PointLight(0xffffff, 2.2, 0); // no decay: uniform illumination across the wide visual scale
 sunLight.castShadow = true;
-sunLight.shadow.mapSize.set(2048, 2048);
+sunLight.shadow.mapSize.set(QUALITY[TIER0].shadow, QUALITY[TIER0].shadow);   // P35: tier-scaled
 sunLight.shadow.camera.near = 1;
 sunLight.shadow.camera.far = 1600;
 sunLight.shadow.bias = -0.0004;
 scene.add(sunLight);
 
 // Starfield: magnitude & color variation (two layers: faint field + bright stars)
+// P35: layers register here so quality tiers can thin them via setDrawRange
+const STAR_LAYERS = [];
 {
   const c = new THREE.Color();
   function starLayer(N, size, brightMin){
@@ -2515,6 +2554,7 @@ scene.add(sunLight);
     g.setAttribute('position', new THREE.BufferAttribute(pos,3));
     g.setAttribute('color', new THREE.BufferAttribute(col,3));
     scene.add(new THREE.Points(g, new THREE.PointsMaterial({size, vertexColors:true, sizeAttenuation:false})));
+    STAR_LAYERS.push({ g, n: N });   // P35
   }
   starLayer(5000, 1.1, 0.25);
   starLayer(400, 2.4, 0.65);
@@ -3301,6 +3341,37 @@ document.getElementById('fxVig').onchange  = e => gradePass.uniforms.uVignette.v
 document.getElementById('fxGrain').onchange = e => gradePass.uniforms.uGrain.value = e.target.checked ? 1 : 0;
 document.getElementById('sunBand').onchange = e => sunMat.uniforms.uBand.value = parseFloat(e.target.value);
 
+// ---- P35: quality tier control (panel select + adaptive guard state) -----------
+const qualitySel = document.getElementById('qualitySel');
+const QORDER = ['high', 'mid', 'lite'];
+let qualityMode = QPARAM ? 'fixed' : 'auto';
+let curTier = TIER0;
+let fpsLast = performance.now(), fpsTime = 0, fpsFrames = 0, fpsSteps = 0;
+function applyQuality(t, adapted){
+  curTier = t;
+  const q = QUALITY[t];
+  renderer.setPixelRatio(Math.min(devicePixelRatio, q.dprCap));
+  renderer.setSize(innerWidth, innerHeight);
+  for (const rt of [composer.renderTarget1, composer.renderTarget2]){ rt.samples = q.samples; rt.dispose(); }
+  sunLight.shadow.mapSize.set(q.shadow, q.shadow);
+  if (sunLight.shadow.map){ sunLight.shadow.map.dispose(); sunLight.shadow.map = null; }
+  for (const s of STAR_LAYERS) s.g.setDrawRange(0, Math.max(1, Math.round(s.n * q.stars)));
+  scene.traverse(o => { const m = o.material; if (!m) return;
+    for (const k of ['map', 'emissiveMap', 'normalMap']){
+      const tx = m[k]; if (tx){ tx.anisotropy = q.aniso; tx.needsUpdate = true; } } });
+  qualitySel.value = qualityMode === 'auto' ? 'auto' : t;
+  qualitySel.title = 'Probed ' + CAP.tier.toUpperCase() + ' - ' + (CAP.gpu || 'GPU unknown')
+    + ' | ' + CAP.cores + ' threads | DPR ' + CAP.dpr + ' | ' + CAP.mem + ' GB';
+  if (adapted) toastMsg('Quality adapted -> ' + q.label);
+}
+qualitySel.onchange = e => {
+  qualityMode = e.target.value === 'auto' ? 'auto' : 'fixed';
+  applyQuality(e.target.value === 'auto' ? CAP.tier : e.target.value);
+  fpsTime = 0; fpsFrames = 0; fpsSteps = 0;   // re-arm the adaptive guard
+};
+document.addEventListener('visibilitychange', () => { fpsTime = 0; fpsFrames = 0; fpsLast = performance.now(); });
+applyQuality(TIER0);
+
 // ---- Hide/show control panel (button or H key) ----
 {
   const uiPanel = document.getElementById('ui'), showBtn = document.getElementById('showUiBtn');
@@ -3692,6 +3763,28 @@ if (window.__texHidden) introGate();   // embedded mode hid the loader synchrono
 function animate(){
   requestAnimationFrame(animate);
   const dtRaw = Math.min(clock.getDelta(), 0.1);
+  // P35: adaptive quality guard - 3 s measurement windows; measured FPS < 40 sheds
+  // one tier (then the flare pass) while the tab is visible and the intro is over.
+  {
+    const nowP = performance.now();
+    const wallDt = nowP - fpsLast; fpsLast = nowP;
+    if (qualityMode === 'auto' && window.__introDone && document.visibilityState === 'visible' && fpsSteps < 3){
+      fpsTime += wallDt; fpsFrames++;
+      if (fpsTime >= 3000){
+        const fps = fpsFrames * 1000 / fpsTime;
+        fpsTime = 0; fpsFrames = 0;
+        if (fps < 40){
+          const i = QORDER.indexOf(curTier);
+          if (i >= 0 && i < QORDER.length - 1) applyQuality(QORDER[i + 1], true);
+          else if (flarePass.enabled){
+            flarePass.enabled = false; document.getElementById('fxFlare').checked = false;
+            toastMsg('Quality adapted -> Lite (flare off)');
+          }
+          fpsSteps++;
+        }
+      }
+    }
+  }
   // uniform motion: quantize frame time to fixed 1/240 s sub-steps (leftover carries
   // forward, cap 24 steps = old 0.1 s clamp) so per-frame displacement is constant and
   // frame-pacing jitter no longer modulates motion into undulation at high speed

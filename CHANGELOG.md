@@ -4,6 +4,21 @@ One entry per change. Git log is the patch mechanism; this file is its human-rea
 
 ## Post-seed
 
+- P35 capability probe + quality tiers (Best / Good / Lite). Mobile was jittery because
+  fill-rate, not assets: a phone at DPR 3 was rendering ~9x the pixels of DPR 1 through
+  8x MSAA, 2048 shadows, full starfield and the anamorphic flare. A synchronous probe
+  (pointer:coarse + viewport, `WEBGL_debug_renderer_info` GPU name, hardwareConcurrency,
+  deviceMemory, MAX_TEXTURE_SIZE, DPR) now picks a tier before the renderer is built:
+  **Best** (DPR<=2, 8x MSAA, 2048 shadows, 100% stars, aniso 16), **Good** (DPR<=1.5,
+  4x MSAA, 1024, 70%, aniso 8), **Lite** (DPR 1, no MSAA, 512, 45%, aniso 4). An
+  adaptive guard in `animate()` measures FPS in 3 s windows and, in auto mode only,
+  sheds one tier at a time (high->mid->lite, then the flare pass) while measured FPS
+  stays under 40 - windows reset on tab-hide and re-arm when the user changes the
+  panel's new Render -> Quality select (`?quality=best|good|lite` pins a tier). The
+  select's tooltip reports the probe verdict (GPU / cores / DPR / memory). Star layers
+  register in `STAR_LAYERS` so tiers thin them via `setDrawRange`; composer MSAA and
+  shadow maps are re-initialised live on tier change. The deferred `?quality=` noted
+  in the P14-era README is now implemented.
 - P34 themed loader + first-visit opening cinematic. The texture loader is now part of
   the show: radial-space backdrop, letterspaced SOLAR SYSTEM title, a 2px progress bar
   and a status line naming each world as its texture lands ("arriving: Saturn"), fading
