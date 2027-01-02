@@ -93,7 +93,7 @@ body.letterbox #hint{opacity:0}
     <label style="display:block;margin-top:6px">Sun band <select id="sunBand"><option value="0">White light</option><option value="1" selected>AIA 171 &Aring;</option><option value="2">AIA 304 &Aring;</option></select></label><br>
     <b>Film FX</b> (toggle to compare)<br>
     <label>Bloom <input id="fxBloom" type="range" min="0" max="1.5" step="0.05" value="0.55"></label><br>
-    <label><input id="autoExp" type="checkbox" checked> Auto exposure</label><br>
+    <label><input id="autoExp" type="checkbox"> Auto exposure</label><br>
     <label>Exposure <input id="fxExp" type="range" min="0.4" max="2.5" step="0.05" value="1.2"></label><br>
     <label>Milky Way <input id="mwLevel" type="range" min="0" max="100" value="65"></label><br>
     <label><input id="fxBlur" type="checkbox"> Motion blur</label>
@@ -2540,7 +2540,7 @@ const fsQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasic
 fsScene.add(fsQuad);
 function quad(mat, target){ fsQuad.material = mat; renderer.setRenderTarget(target); renderer.render(fsScene, fsCam); renderer.setRenderTarget(null); }
 quad(new THREE.ShaderMaterial({ vertexShader: METER_VERT, fragmentShader: 'void main(){ gl_FragColor = vec4(1.0, 0.0, 0.0, 1.0); }' }), expA);
-let exposureLockUser = false, exposureLockTrailer = false;
+let exposureLockUser = true, exposureLockTrailer = false;   // P47: auto exposure OFF by default (was wonky mid-animation); the checkbox above starts unchecked to match
 
 scene.add(new THREE.AmbientLight(0x223344, 0.35));
 const sunLight = new THREE.PointLight(0xffffff, 2.2, 0); // no decay: uniform illumination across the wide visual scale
@@ -3767,7 +3767,7 @@ const introCard = document.getElementById('introCard');
 let introCardTimer = null;
 function introSeen(){ try { return localStorage.getItem('ss_intro_seen') === '1'; } catch (_) { return true; } }
 function markIntroSeen(){ try { localStorage.setItem('ss_intro_seen', '1'); } catch (_) {} }
-window.__introDone = introSeen() || QS.get('shot') !== null || (QS.get('focus') || '').trim() !== '';   // P39: ?focus skips the intro
+window.__introDone = QS.get('shot') !== null || (QS.get('focus') || '').trim() !== '';   // P47: intro now plays on EVERY load (the once-per-browser localStorage gate made repeat visitors land straight on the ISS cam); ?shot / ?focus deeplinks still skip it
 function startIntro(){
   if (INTRO_IDX < 0) return;
   startHeroShot(INTRO_IDX);

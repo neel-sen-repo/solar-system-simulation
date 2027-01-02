@@ -4,6 +4,17 @@ One entry per change. Git log is the patch mechanism; this file is its human-rea
 
 ## Post-seed
 
+- P47 auto-exposure OFF by default; hero-shot intro on every load. (1) Auto
+  exposure started ON (checkbox `checked`, `exposureLockUser=false`), and
+  toggling it mid-animation could latch the exposure too bright before the lock
+  settled; the checkbox now starts unchecked and `exposureLockUser` starts
+  `true`, so the UI and the lock state agree on frame 1 — opt-in stays
+  available. (2) The hero-shot intro flythrough only played on a first visit
+  (the `ss_intro_seen` localStorage gate), so repeat visitors — including the
+  developer — landed straight on the ISS cam and reported the hero shot "not
+  starting"; `introSeen()` is dropped from `window.__introDone`, so the intro
+  now plays on EVERY load, with `?shot=`/`?focus=` deeplinks still skipping it.
+  Tests 112/112.
 - P46 auto-exposure peak-luminance gate. Auto-exposure was constricting
   (`e→0.25`, ~8.5× darker) on every default object view, not just when the Sun
   was in frame: the `closeAmt` term fired on any moderately-bright small source —
