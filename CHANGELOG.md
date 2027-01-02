@@ -4,6 +4,17 @@ One entry per change. Git log is the patch mechanism; this file is its human-rea
 
 ## Post-seed
 
+- P46 auto-exposure peak-luminance gate. Auto-exposure was constricting
+  (`e→0.25`, ~8.5× darker) on every default object view, not just when the Sun
+  was in frame: the `closeAmt` term fired on any moderately-bright small source —
+  a planet's lit crescent or an off-frame glow pushed `SHf` into the
+  0.0016–0.25 band, so the iris closed on ordinary planet views. The metering
+  chain now carries a true peak-luminance metric — `mx`, the max pixel luminance
+  in the 8×32 proxy, reduced through `meterReduceMat`→`meterFinalMat` into
+  `meterC.b` — and `closeAmt` is gated by `smoothstep(0.88, 0.99, mx)`, so
+  constriction requires a genuinely blazing source. Verified in-scene: default
+  views now converge to `e=1.0` (was 0.25) with `mx≈0.76` (planet rim), while a
+  Sun in frame still constricts (`mx=1.0`). Tests 112/112.
 - P45 user exposure (brightness) control. New `Exposure` slider (id `fxExp`,
   range 0.4–2.5, step 0.05) in the Advanced → Film FX section between Auto
   exposure and Milky Way. It drives a new `uGain` uniform on the exposure pass,

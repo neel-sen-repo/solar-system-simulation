@@ -2483,7 +2483,7 @@ const meterReduceMat = new THREE.ShaderMaterial({
       vec2 grid = vec2(8.0, 4.0);
       vec2 cb = (floor(vUv * grid) + 0.5) / grid;        // block centre in proxy uv
       vec2 origin = cb - 1.0 / grid / 2.0;               // block origin
-      float sw = 0.0, swl = 0.0, sh = 0.0;
+      float sw = 0.0, swl = 0.0, sh = 0.0, mx = 0.0;
       float cw = 1.0 - distance(cb, vec2(0.5));          // centre-weighted metering
       for (int y = 0; y < 8; y++) for (int x = 0; x < 8; x++) {
         vec3 c = texture2D(uTex, origin + vec2((float(x)+0.5)/64.0, (float(y)+0.5)/32.0)).rgb;
@@ -2491,8 +2491,9 @@ const meterReduceMat = new THREE.ShaderMaterial({
         float w = (0.01 + pow(smoothstep(0.35, 0.75, l), 2.0)) * cw;   // highlight-weighted
         sw += w; swl += w * l;
         sh += smoothstep(0.62, 0.80, l);                                // blazing-source presence
+        mx = max(mx, l);                                              // peak luminance (truly-blazing gate)
       }
-      gl_FragColor = vec4(sw, swl, sh, 1.0);
+      gl_FragColor = vec4(sw, swl, sh, mx);
     }`
 });
 const meterFinalMat = new THREE.ShaderMaterial({
@@ -2500,12 +2501,13 @@ const meterFinalMat = new THREE.ShaderMaterial({
   fragmentShader: `
     uniform sampler2D uTex; varying vec2 vUv;
     void main(){
-      float sw = 0.0, swl = 0.0, sh = 0.0;
+      float sw = 0.0, swl = 0.0, sh = 0.0, mx = 0.0;
       for (int y = 0; y < 4; y++) for (int x = 0; x < 8; x++) {
         vec4 st = texture2D(uTex, (vec2(float(x), float(y)) + 0.5) / vec2(8.0, 4.0));
         sw += st.r; swl += st.g; sh += st.b;
+        mx = max(mx, st.a);
       }
-      gl_FragColor = vec4(swl / max(sw, 1e-5), sh / 2048.0, 0.0, 1.0);
+      gl_FragColor = vec4(swl / max(sw, 1e-5), sh / 2048.0, mx, 1.0);
     }`
 });
 const adaptMat = new THREE.ShaderMaterial({
@@ -2514,13 +2516,14 @@ const adaptMat = new THREE.ShaderMaterial({
   fragmentShader: `
     uniform sampler2D uPrev, uMeter; uniform float uDt, uLock; varying vec2 vUv;
     void main(){
-      vec2 m = texture2D(uMeter, vec2(0.5)).rg;
-      float L = m.r, SHf = m.g;
+      vec3 m = texture2D(uMeter, vec2(0.5)).rgb;
+      float L = m.r, SHf = m.g, mx = m.b;
       float openE = clamp(0.35 / max(L, 1e-4), 1.0, 4.0);
       float openBlend = 1.0 - smoothstep(0.10, 0.30, L);                // deadpan zone widened:
       // MW-band framings (L~0.15-0.25) now open up too, not just empty space
       float closeAmt = smoothstep(0.0004, 0.0016, SHf)                  // small blazing source in frame
-                     * (1.0 - smoothstep(0.08, 0.25, SHf));             // ...unless frame is all bright subject
+                     * (1.0 - smoothstep(0.08, 0.25, SHf))             // ...unless frame is all bright subject
+                     * smoothstep(0.88, 0.99, mx);                     // ...and only for a truly blazing source (Sun)
       float raw = mix(1.0, openE, openBlend);
       raw = mix(raw, 0.25, closeAmt);                                   // Sun in frame: background near-invisible
       float prev = texture2D(uPrev, vec2(0.5)).r;
