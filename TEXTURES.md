@@ -30,7 +30,7 @@ texture-upgrade passes.
 | File | Source | Used for |
 |---|---|---|
 | `2k_sun.jpg` | Solar System Scope | Sun shader luminance map (AIA 171/304 bands) |
-| `2k_mercury.jpg` | Solar System Scope | Mercury (grey-brown) |
+| `2k_mercury.jpg` | Solar System Scope | Mercury (grey-brown) — enhanced-color variants evaluated 2027-01-01, not adopted (see below) |
 | `2k_venus_atmosphere.jpg` | Solar System Scope | Venus |
 | `2k_earth_daymap.jpg` | NASA Blue Marble NG | Earth day side |
 | `2k_earth_clouds.jpg` | Solar System Scope | Earth cloud layer |
@@ -82,13 +82,31 @@ review: void-to-terrain and seam hardness dropped to ~2/10.
 Note: Phobos/Deimos/Io/Triton are intentionally dim at locked exposure — that is their
 true albedo; the auto-exposure iris lifts them in normal viewing.
 
+## Mercury enhanced-color evaluation (2027-01-01) — evaluated, NOT adopted
+Tested the USGS Astrogeology NASA MESSENGER MDIS enhanced-color global mosaic
+(`Mercury_MESSENGER_MDIS_Basemap_EnhancedColor_Mosaic_Global_665m.tif`, 23040×11520
+8-bit RGB equirectangular, −180..180/−90..90, 796 MB, public domain) in two variants:
+- **Pure:** RGB convert → LANCZOS downscale to 4096×2048 (matching the old asset tier),
+  JPEG q95. Orange/tan = smooth volcanic plains (Caloris lavas); blue/teal = excavated
+  low-reflectance material; bright spots = fresh ejecta.
+- **Hybrid:** the colour mosaic modulated by the previous SSO texture's local contrast
+  (used as a grayscale source): `mult = clip(1 + 0.8·(L/GaussianBlur(L,50) − 1), 0, 2)`,
+  `out = colour × mult`, JPEG q92.
+
+**Outcome:** in-render scoring favoured the enhanced variants (7/10 pure, 5/10 hybrid) —
+the SSO relief source is flat albedo (~3/10 relief, no baked shadowing) and the default
+framing is front-lit (sun behind the body), so relief modulation reads mainly under
+side-lighting; at s=0.8 ray craters blow to white blotches. **Neel chose to keep the old
+SSO grey-brown texture (2027-01-01)** — nothing shipped; ASSET_TAG stays 36, manifest
+unchanged. Revisit only if BepiColombo MPO colour data lands or the framing changes.
+
 ## Tally — latest & best color per object
 
 ### Planets + Sun
 | Object | Current | Latest & best color available | Last update |
 |---|---|---|---|
 | Sun | SSO `2k_sun.jpg` → shader luminance map | SDO AIA/HMI live UV + continuum | **Live — updated daily** (Dec 2026) |
-| Mercury | SSO `2k_mercury.jpg` | MESSENGER color global base map (PDS full-res); **BepiColombo MPO color mapping in orbit** | 2013-03-08 full-res; **BepiColombo MOI 2026-11-21, ongoing** |
+| Mercury | SSO `2k_mercury.jpg` (enhanced-color evaluated + rejected 2027-01-01) | MESSENGER color global base map (PDS full-res); **BepiColombo MPO color mapping in orbit** | 2013-03-08 full-res; **BepiColombo MOI 2026-11-21, ongoing** |
 | Venus | SSO `2k_venus_atmosphere.jpg` | MESSENGER flyby natural-color composite; Venus Express VIRTIS; Akatsuki UV | 2007–2010; Akatsuki ongoing |
 | Earth | Blue Marble NG daymap + clouds + night + spec | Blue Marble Next Generation monthly (2004, 500 m/px) | 2004 imagery; dataset page updated Dec 2025 |
 | Mars | SSO `2k_mars.jpg` | MRO CTX global mosaic V01 (5 m/px, Murray Lab) + MARCI daily color | CTX V01 **2023**; MARCI ongoing (2025–26) |
@@ -114,7 +132,9 @@ true albedo; the auto-exposure iris lifts them in normal viewing.
    Triton + Titan/Phobos/Deimos; Io/Triton darkened to true albedo). Remaining moon:
    Moon (LRO Dec 2025 map is ready to map).
 2. Replace flat **Uranus/Neptune** with Voyager/HST color.
-3. **Mercury** → MESSENGER color base map (swap in BepiColombo MPO data when released).
+3. ~~**Mercury** → MESSENGER color base map~~ — **CLOSED 2027-01-01**: enhanced-color
+   variants evaluated, Neel chose to keep the SSO texture. Revisit when BepiColombo MPO
+   colour data lands.
 4. **Jupiter/Saturn** → JunoCam 2025 / Cassini 2017 composites.
 5. **Moon** → LRO Dec 2025 color map.
 

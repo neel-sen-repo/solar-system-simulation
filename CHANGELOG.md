@@ -4,6 +4,14 @@ One entry per change. Git log is the patch mechanism; this file is its human-rea
 
 ## Post-seed
 
+- P48 Mercury enhanced-color evaluation — NOT shipped. Tested the USGS MESSENGER MDIS
+  enhanced-color global mosaic (665 nm, public domain) in two variants — pure, and a
+  hybrid modulated by the old SSO texture's local contrast (`mult = clip(1 + 0.8·(L/
+  blur(L,50) − 1), 0, 2)`) — against the existing SSO grey-brown map. In-render scoring
+  favoured the enhanced variants (7/10 pure, 5/10 hybrid) because the default framing is
+  front-lit and the relief source is flat albedo; **Neel chose to keep the old SSO texture
+  (2027-01-01)**. No asset change ships; ASSET_TAG stays 36, manifest unchanged.
+  Sources/processing documented in TEXTURES.md. Tests 112/112.
 - P47 auto-exposure OFF by default; hero-shot intro on every load. (1) Auto
   exposure started ON (checkbox `checked`, `exposureLockUser=false`), and
   toggling it mid-animation could latch the exposure too bright before the lock
