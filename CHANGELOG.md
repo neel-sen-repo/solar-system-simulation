@@ -4,6 +4,13 @@ One entry per change. Git log is the patch mechanism; this file is its human-rea
 
 ## Post-seed
 
+- P49 Exposure default gain 1.2 → 1.0 (Neel: "exposure is too bright now"). With
+  auto-exp OFF by default (P47) the adapt locks e=1.0, so uGain is now a uniform
+  multiplier: 1.2 fed the lift shoulder and raised the space black floor from ~0 to
+  ~41/255 (measured: frame mean 64.1 → 25.0, p5 40.8 → 1.0, 65% of pixels near-black
+  at 1.0). 1.2 was compensation for the pre-P46 iris darkening, which no longer
+  applies; e=1.0 is the deadpan-zone approved look. Slider `value=` and `uGain`
+  uniform kept in sync. Tests 112/112.
 - P48 Mercury enhanced-color evaluation — NOT shipped. Tested the USGS MESSENGER MDIS
   enhanced-color global mosaic (665 nm, public domain) in two variants — pure, and a
   hybrid modulated by the old SSO texture's local contrast (`mult = clip(1 + 0.8·(L/

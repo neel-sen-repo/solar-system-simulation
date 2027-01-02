@@ -94,7 +94,7 @@ body.letterbox #hint{opacity:0}
     <b>Film FX</b> (toggle to compare)<br>
     <label>Bloom <input id="fxBloom" type="range" min="0" max="1.5" step="0.05" value="0.55"></label><br>
     <label><input id="autoExp" type="checkbox"> Auto exposure</label><br>
-    <label>Exposure <input id="fxExp" type="range" min="0.4" max="2.5" step="0.05" value="1.2"></label><br>
+    <label>Exposure <input id="fxExp" type="range" min="0.4" max="2.5" step="0.05" value="1.0"></label><br>
     <label>Milky Way <input id="mwLevel" type="range" min="0" max="100" value="65"></label><br>
     <label><input id="fxBlur" type="checkbox"> Motion blur</label>
     <label><input id="fxFlare" type="checkbox" checked> Anamorphic flare</label><br>
@@ -2394,7 +2394,7 @@ const GradeShader = {
 // P45: uGain is user exposure compensation - the Exposure slider scales the adapted
 // value (e * uGain), so the same dim/lift logic brightens or darkens the whole frame.
 const ExposureShader = {
-  uniforms: { tDiffuse: { value: null }, uExpTex: { value: null }, uGain: { value: 1.2 } },
+  uniforms: { tDiffuse: { value: null }, uExpTex: { value: null }, uGain: { value: 1.0 } },   // P49: default gain 1.0 (auto-exp off locks e=1.0; 1.2 now over-brightens)
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
   fragmentShader: `
     uniform sampler2D tDiffuse, uExpTex;
