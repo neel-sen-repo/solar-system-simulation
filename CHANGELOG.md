@@ -4,6 +4,16 @@ One entry per change. Git log is the patch mechanism; this file is its human-rea
 
 ## Post-seed
 
+- P43 repo convention switch: the committed `index.html` is now the slim master —
+  zero embedded textures (~0.8 MB); `assets/` (23 sha256-pinned files, ~14 MB) is
+  committed alongside it, and both http:// and file:// load textures by relative
+  path (the `?v=` cache tag applies on http only). `ASSETS_MODE` no longer
+  special-cases `file:`; embedded blob mode survives only via `?assets=embedded`
+  on a fat copy, and `tex()` degrades to relative paths when payloads are empty.
+  New `tools/embed.py` regenerates the fat single-file variant on demand (inverse
+  of `slim.py`, pin-verified); `slim.py` stays the Vercel build step and is now a
+  no-op on the slim master. `.gitignore` no longer ignores `assets/`; the fat
+  master's ~15-19 MB blobs stop accumulating per texture commit (.git was 131 MB).
 - P42 moon texture set completion + albedo corrections. Titan, Phobos and Deimos move
   from flat solid colors to color maps: Titan from the USGS Cassini ISS Titan global
   mosaic 4 km (938 nm methane-band albedo) colorized with an orange haze and seam-

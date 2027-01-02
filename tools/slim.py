@@ -6,10 +6,11 @@ the pinned bytes (manifest.json sha256 verified) - then replaces each base64
 payload in index.html with '' so hosted mode loads assets/<file> over http
 instead of carrying ~14 MB of base64 inside the HTML.
 
-The repo snapshot stays self-contained: the committed (fat) index.html still
-works from file://. This rewrites in place for the build tree; Vercel runs it
-via vercel.json buildCommand. To restore the snapshot locally afterwards:
-git checkout index.html  (assets/ is gitignored and survives).
+P43: the committed index.html is slim and assets/ is committed next to it, so both
+http:// and file:// load textures by relative paths; a fat single-file variant can be
+regenerated on demand with tools/embed.py. This rewrites in place for the build tree
+and is a no-op on the slim master (cached assets, empty payloads); Vercel still runs
+it via vercel.json buildCommand.
 
 Re-running is safe: already-slimmed entries are skipped as long as their
 asset file exists and matches the pin.

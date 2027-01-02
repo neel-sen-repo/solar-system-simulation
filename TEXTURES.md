@@ -26,7 +26,7 @@ texture-upgrade passes.
   rich texture can still read dark on screen. Unchecking *Auto exp* locks exposure at 1.0
   and shows true albedo — use that when judging texture quality.
 
-## Current textures (embedded in `TEXB64`; `tools/slim.py` writes `assets/` at build)
+## Current textures (committed in `assets/`; the slim index.html loads them by relative path)
 | File | Source | Used for |
 |---|---|---|
 | `2k_sun.jpg` | Solar System Scope | Sun shader luminance map (AIA 171/304 bands) |
