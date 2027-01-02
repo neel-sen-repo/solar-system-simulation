@@ -155,9 +155,9 @@
       "key": "2k_io.jpg",
       "tier": "2k",
       "mime": "image/jpeg",
-      "bytes": 580184,
-      "sha256": "77d1b32cfbd639e7f8c64f00d72f4246e90038cda2aed9189d6e8b2ad859a8b5",
-      "source": "USGS Io Galileo SSI / Voyager Color Merged Global Mosaic 1km, color-enhanced",
+      "bytes": 420495,
+      "sha256": "c6d4f3a9c5cdac819070d8e1a4dda2c7cd2a53c22299806181a8d3588b6f911f",
+      "source": "USGS Io Galileo SSI / Voyager Color Merged Global Mosaic 1km, darkened to Sun+Jupiter-reflected light levels, gradual edge blending",
       "license": "public domain",
       "url": "https://planetarymaps.usgs.gov/mosaic/Io_GalileoSSI-Voyager_Global_Mosaic_ClrMerge_1km.tif"
     },
@@ -195,11 +195,41 @@
       "key": "2k_triton.jpg",
       "tier": "2k",
       "mime": "image/jpeg",
-      "bytes": 272031,
-      "sha256": "b94d193bc2c29df3c56d02fe6bc21a434baa66ccd8983a5a1d42891df68f8d27",
-      "source": "USGS Triton Voyager 2 Global Color Mosaic 600m (2014), highlight-compressed",
+      "bytes": 232471,
+      "sha256": "32a6b9898d7ea592b04ff07aaf998bc1c30ff9ea53fbeeb55151ff3212360309",
+      "source": "USGS Triton Voyager 2 Global Color Mosaic 600m (2014), darkened; un-imaged north blended into shadow with gradual feathered fade",
       "license": "public domain",
       "url": "https://planetarymaps.usgs.gov/mosaic/Triton_Voyager2_ClrMosaic_GlobalFill_600m.tif"
+    },
+    {
+      "key": "2k_titan.jpg",
+      "tier": "2k",
+      "mime": "image/jpeg",
+      "bytes": 150855,
+      "sha256": "b03ccaab8ed59e79dbb82aad49e6c946b0e1578dfa63afbf6d9935c978cf5095",
+      "source": "USGS Cassini ISS Titan global mosaic 4km (938nm methane-band albedo), colorized orange haze, gradual edge blending",
+      "license": "public domain",
+      "url": "https://planetarymaps.usgs.gov/mosaic/Titan_ISS_P19658_Mosaic_Global_4km.tif"
+    },
+    {
+      "key": "2k_phobos.jpg",
+      "tier": "2k",
+      "mime": "image/jpeg",
+      "bytes": 325494,
+      "sha256": "50f164d76b98914459a986b448ec538d989adc2e16aebaab7da0d1f081b1c5c3",
+      "source": "NASA 3D Resources Phobos Viking-derived global mosaic, darkened + desaturated to true low albedo, gradual edge blending",
+      "license": "public domain",
+      "url": "https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/image/mars---phobos/Mars%20-%20Phobos.tif"
+    },
+    {
+      "key": "2k_deimos.jpg",
+      "tier": "2k",
+      "mime": "image/jpeg",
+      "bytes": 198398,
+      "sha256": "3bbf3b51b5fa0b29ba4d17d95f547dab61f6a4156bbc95efafdbb3150d21afb9",
+      "source": "NASA 3D Resources Deimos Viking-derived global mosaic, darkened + desaturated to true low albedo, gradual edge blending",
+      "license": "public domain",
+      "url": "https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/image/mars---deimos/Mars%20-%20Deimos.tif"
     }
   ]
 }

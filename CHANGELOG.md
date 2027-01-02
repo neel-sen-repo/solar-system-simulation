@@ -4,6 +4,22 @@ One entry per change. Git log is the patch mechanism; this file is its human-rea
 
 ## Post-seed
 
+- P42 moon texture set completion + albedo corrections. Titan, Phobos and Deimos move
+  from flat solid colors to color maps: Titan from the USGS Cassini ISS Titan global
+  mosaic 4 km (938 nm methane-band albedo) colorized with an orange haze and seam-
+  blended; Phobos/Deimos from the NASA 3D Resources Viking-derived global mosaics,
+  darkened + desaturated to true low albedo. Io is darkened to Sun+Jupiter-reflected
+  light levels; Triton is darkened with its un-imaged north blended into shadow. All
+  five then receive a gradual edge-blending pass so no light/dark zone has a sharp
+  edge: cosine-feathered mosaic seams and 0°/360° meridian wraps, feathered polar
+  edges, and Triton's void-to-terrain boundary faded along a heavily smoothed
+  boundary curve (wide smoothstep band + blurred alpha). All
+  2048×1024 equirectangular JPGs embedded in `TEXB64`, sha256-pinned in `manifest.json`
+  (23 pins) and wired via `map:`; ASSET_TAG 34→36. `tools/slim.py` verifies all 23
+  pins; deeplink / panel / quality-tier / ogcard suites pass (27/46/21/17). See
+  `TEXTURES.md` for sources + processing. Note: the darkened bodies read genuinely dim
+  at locked exposure (that is true albedo) — the auto-exposure iris lifts them in
+  normal viewing.
 - P41 moon color textures: Io, Europa, Ganymede, Callisto and Triton move from flat solid
   colors to rich equirectangular color maps. Sources are the USGS global mosaics (Io
   Galileo/Voyager SSI color-merged 1 km, Europa Voyager–Galileo 500 m, Ganymede

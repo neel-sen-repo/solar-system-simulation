@@ -4,16 +4,17 @@ Current texture set, the latest/best color source per object (with dates), and t
 upgrade priority. Research date: 2027-01-01. This file is the reference for the
 texture-upgrade passes.
 
-## Status after the 2027-01-01 moon pass
-- **5 moons upgraded to rich color textures** — Io, Europa, Ganymede, Callisto, Triton —
-  sourced from USGS global mosaics, processed to well-exposed equirectangular JPGs,
-  embedded in `TEXB64`, pinned in `manifest.json` (sha256), and wired via `map:` in the
-  body entries. `ASSET_TAG` bumped 32 → 34.
-- Remaining flat-color bodies: **the Moon, Titan, Phobos, Deimos** (moons) and the flat
-  **Uranus / Neptune** (planets).
+## Status after the 2027-01-01 moon passes
+- **8 moons textured** — pass 1: Io, Europa, Ganymede, Callisto, Triton (USGS global
+  mosaics); pass 2: Titan, Phobos, Deimos; plus albedo corrections to Io and Triton.
+  All processed to 2048×1024 equirectangular JPGs, embedded in `TEXB64`, pinned in
+  `manifest.json` (sha256, 23 pins) and wired via `map:` in the body entries.
+  `ASSET_TAG` now 35.
+- Remaining flat-color bodies: **the Moon** and the flat **Uranus / Neptune** (planets).
 
 ## Why the render can still look dull
-- **Titan, Phobos, Deimos and the Moon render as flat solid colors** (no texture).
+- **The Moon renders as a flat solid color** (no texture); Titan/Phobos/Deimos are now
+  textured, but Phobos/Deimos are intentionally dark (true low albedo).
 - **Uranus (21 KB) and Neptune (38 KB)** Solar-System-Scope textures are nearly flat —
   almost no banding or detail.
 - SSO's stylized look is tuned for game art; the MESSENGER / Cassini / Juno / LRO
@@ -39,7 +40,9 @@ texture-upgrade passes.
 | `2k_jupiter.jpg` | Solar System Scope | Jupiter |
 | `2k_saturn.jpg`, `2k_saturn_ring_alpha.png` | Solar System Scope | Saturn + rings |
 | `2k_uranus.jpg`, `2k_neptune.jpg` | Solar System Scope | Ice giants (flat) |
-| `2k_io.jpg`, `2k_europa.jpg`, `2k_ganymede.jpg`, `2k_callisto.jpg`, `2k_triton.jpg` | USGS global mosaics (processed — see below) | Io / Europa / Ganymede / Callisto / Triton — **rich color maps (2027-01-01)** |
+| `2k_io.jpg`, `2k_europa.jpg`, `2k_ganymede.jpg`, `2k_callisto.jpg`, `2k_triton.jpg` | USGS global mosaics (processed — see below) | Io / Europa / Ganymede / Callisto / Triton — **rich color maps (2027-01-01; Io/Triton darkened to true albedo)** |
+| `2k_titan.jpg` | USGS Cassini ISS Titan global mosaic 4 km (938 nm) | Titan — orange-haze colorized (2027-01-01) |
+| `2k_phobos.jpg`, `2k_deimos.jpg` | NASA 3D Resources Viking-derived mosaics | Phobos / Deimos — darkened to true low albedo (2027-01-01) |
 | `milkyway_eso.jpg` | ESO Milky Way panorama | Sky background |
 
 ## Moon texture pass (2027-01-01) — sources & processing
@@ -60,6 +63,25 @@ Triton reads bright (its nitrogen-ice surface is genuinely high-albedo — a hig
 compression follow-up is possible). With *Auto exp* on, the iris can darken Europa /
 Ganymede against space; that is the exposure system, not the texture.
 
+## Moon texture pass 2 (2027-01-01) — Titan, Phobos, Deimos + albedo corrections
+| Moon | Source | Processing applied |
+|---|---|---|
+| Titan | USGS Cassini ISS Titan global mosaic 4 km (938 nm methane-band albedo) | colorized orange haze + seam-blended |
+| Phobos | NASA 3D Resources Phobos Viking-derived global mosaic | darkened + desaturated to true low albedo |
+| Deimos | NASA 3D Resources Deimos Viking-derived global mosaic | darkened + desaturated to true low albedo |
+| Io | reprocess of the pass-1 texture | darkened to Sun+Jupiter-reflected light levels |
+| Triton | reprocess of the pass-1 texture | darkened; un-imaged north blended into shadow |
+
+Gradual edge blending (2027-01-02): all five pass-2 textures then received a seam-
+feathering pass so no light/dark zone has a sharp edge — cosine-window feathering of
+mosaic seams and 0°/360° meridian wraps, feathered polar edges, and Triton's un-imaged
+north now fades along a heavily smoothed boundary curve (wide smoothstep band + blurred
+alpha) instead of a flat cutoff. Verified by row/column luminance profiling and visual
+review: void-to-terrain and seam hardness dropped to ~2/10.
+
+Note: Phobos/Deimos/Io/Triton are intentionally dim at locked exposure — that is their
+true albedo; the auto-exposure iris lifts them in normal viewing.
+
 ## Tally — latest & best color per object
 
 ### Planets + Sun
@@ -75,22 +97,22 @@ Ganymede against space; that is the exposure system, not the texture.
 | Uranus | SSO `2k_uranus.jpg` (flat) | Voyager 2 true color; HST WFC3/ACS composite | Voyager 1986; HST released Feb 2020 |
 | Neptune | SSO `2k_neptune.jpg` (flat) | Voyager 2; HST 2018 storm composite | Voyager 1989; HST Feb 2020 |
 
-### Moons (5 textured 2027-01-01; Moon / Titan / Phobos / Deimos still solid)
+### Moons (8 textured 2027-01-01; Moon still solid)
 | Moon | Status | Latest & best color | Last update |
 |---|---|---|---|
 | Moon | ⬜ solid | LRO LROC WAC Hapke color mosaic — new version (EXR/TIFF, better dynamic range + polar detail) | **Dec 2025** (2019 original 2k also available) |
-| Io | ✅ textured | USGS Io Galileo SSI color-merged global mosaic 1km | ~2009 (imagery 1996–2000) |
+| Io | ✅ textured, darkened to true albedo | USGS Io Galileo SSI color-merged global mosaic 1km | ~2009 (imagery 1996–2000) |
 | Europa | ✅ textured | USGS Europa Voyager–Galileo global mosaic 500m + natural color | 2010 (imagery 1996–2000) |
 | Ganymede | ✅ textured | USGS Ganymede Voyager–Galileo color mosaic 1.4km + controlled color photomosaic | ~2009–2010 (2002 photomosaic) |
 | Callisto | ✅ textured | USGS Callisto Galileo/Voyager global mosaic 1km | ~2009 (imagery 1996–2000) |
-| Titan | ⬜ solid | Cassini natural color (PIA21624) + false color | Mar 2017 imagery — needs global composite |
-| Triton | ✅ textured | USGS Triton Voyager 2 global color mosaic 600m ("best-ever") | USGS 2014-08-21 (imagery 1989) |
-| Phobos/Deimos | ⬜ solid | HiRISE color (Phobos 2008-03-23 @6 m/px; Deimos 2009-02-21 @20 m/px); Viking color | 2008–2009; Viking 1976–80 — HiRISE not global |
+| Titan | ✅ textured | USGS Cassini ISS global mosaic 4 km (938 nm methane band), orange-haze colorized | 2027-01-01 pass |
+| Triton | ✅ textured, darkened (north shadow-blended) | USGS Triton Voyager 2 global color mosaic 600m ("best-ever") | USGS 2014-08-21 (imagery 1989) |
+| Phobos/Deimos | ✅ textured, darkened to true low albedo | NASA 3D Resources Viking-derived global mosaics | 2027-01-01 pass |
 
 ## Upgrade priority (remaining)
-1. ~~**8 moons → color textures**~~ — **5 DONE 2027-01-01** (Io/Europa/Ganymede/Callisto/
-   Triton from USGS mosaics). Remaining moons: Titan (needs a global composite),
-   Phobos/Deimos (HiRISE not global), Moon (LRO Dec 2025 map is ready to map).
+1. ~~**8 moons → color textures**~~ — **8 DONE 2027-01-01** (Io/Europa/Ganymede/Callisto/
+   Triton + Titan/Phobos/Deimos; Io/Triton darkened to true albedo). Remaining moon:
+   Moon (LRO Dec 2025 map is ready to map).
 2. Replace flat **Uranus/Neptune** with Voyager/HST color.
 3. **Mercury** → MESSENGER color base map (swap in BepiColombo MPO data when released).
 4. **Jupiter/Saturn** → JunoCam 2025 / Cassini 2017 composites.
