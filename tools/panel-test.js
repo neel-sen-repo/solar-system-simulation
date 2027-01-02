@@ -17,7 +17,7 @@ ok('details#advanced exists', !!det);
 ok('details starts collapsed (no open attr)', det && !/<details id="advanced"[^>]*\bopen\b/.test(src));
 if (det) {
   const inner = det[1];
-  for (const id of ['heroShot', 'sunBand', 'fxBloom', 'autoExp', 'mwLevel', 'fxBlur', 'fxFlare', 'fxGrade', 'fxVig', 'fxGrain', 'qualitySel']) {
+  for (const id of ['heroShot', 'sunBand', 'fxBloom', 'autoExp', 'fxExp', 'mwLevel', 'fxBlur', 'fxFlare', 'fxGrade', 'fxVig', 'fxGrain', 'qualitySel']) {
     ok('advanced contains ' + id, inner.includes('id="' + id + '"'));
   }
   ok('advanced has summary', inner.includes('<summary>'));

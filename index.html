@@ -94,6 +94,7 @@ body.letterbox #hint{opacity:0}
     <b>Film FX</b> (toggle to compare)<br>
     <label>Bloom <input id="fxBloom" type="range" min="0" max="1.5" step="0.05" value="0.55"></label><br>
     <label><input id="autoExp" type="checkbox" checked> Auto exposure</label><br>
+    <label>Exposure <input id="fxExp" type="range" min="0.4" max="2.5" step="0.05" value="1.2"></label><br>
     <label>Milky Way <input id="mwLevel" type="range" min="0" max="100" value="65"></label><br>
     <label><input id="fxBlur" type="checkbox"> Motion blur</label>
     <label><input id="fxFlare" type="checkbox" checked> Anamorphic flare</label><br>
@@ -2390,14 +2391,17 @@ const GradeShader = {
 // Applied after the lens effects and before the film grade: highlights are protected
 // from dimming (Sun stays blazing while the sky dims) and opening up uses a soft
 // shoulder so the brightened Milky Way rolls off instead of clipping.
+// P45: uGain is user exposure compensation - the Exposure slider scales the adapted
+// value (e * uGain), so the same dim/lift logic brightens or darkens the whole frame.
 const ExposureShader = {
-  uniforms: { tDiffuse: { value: null }, uExpTex: { value: null } },
+  uniforms: { tDiffuse: { value: null }, uExpTex: { value: null }, uGain: { value: 1.2 } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
   fragmentShader: `
     uniform sampler2D tDiffuse, uExpTex;
+    uniform float uGain;
     varying vec2 vUv;
     void main(){
-      float e = texture2D(uExpTex, vec2(0.5)).r;
+      float e = texture2D(uExpTex, vec2(0.5)).r * uGain;
       vec3 c = texture2D(tDiffuse, vUv).rgb;
       float mx = max(c.r, max(c.g, c.b));
       float keep = smoothstep(0.55, 0.80, mx);      // saturated highlights ignore dimming
@@ -3335,6 +3339,7 @@ document.querySelectorAll('.iconToggle').forEach(t => {
 // ---- FX wiring ----
 document.getElementById('fxBloom').oninput = e => bloomPass.strength = parseFloat(e.target.value);
 document.getElementById('autoExp').onchange = e => { exposureLockUser = !e.target.checked; };
+document.getElementById('fxExp').oninput = e => { exposurePass.uniforms.uGain.value = parseFloat(e.target.value); };   // P45: exposure compensation
 document.getElementById('mwLevel').oninput = e => setMwLevel(parseFloat(e.target.value));
 document.getElementById('fxBlur').onchange = e => afterimagePass.enabled = e.target.checked;
 document.getElementById('fxFlare').onchange = e => flarePass.enabled = e.target.checked;

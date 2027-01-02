@@ -4,6 +4,15 @@ One entry per change. Git log is the patch mechanism; this file is its human-rea
 
 ## Post-seed
 
+- P45 user exposure (brightness) control. New `Exposure` slider (id `fxExp`,
+  range 0.4–2.5, step 0.05) in the Advanced → Film FX section between Auto
+  exposure and Milky Way. It drives a new `uGain` uniform on the exposure pass,
+  multiplying the adapted value (`e * uGain`) so the existing dim / lift /
+  soft-shoulder logic brightens or darkens the whole frame — and it still works
+  when auto-exposure is locked by the user. Default set to 1.2: the resting view
+  read too dark, and ~1.2 is a brighter-but-natural sweet spot (planet colour and
+  highlight integrity hold; beyond ~1.5 the lift path raises the space blacks to
+  grey). `tools/panel-test.js` whitelist updated. Tests 112/112.
 - P44 embedded-payload fallback removed. With `assets/` committed and served by
   Vercel from the same pinned origin, the P32-33 embedded base64 fallback could
   never fire on the slim master (empty payloads), so it is gone: the `TEXB64`
