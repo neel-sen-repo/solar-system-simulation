@@ -7,9 +7,9 @@ texture-upgrade passes.
 ## Status after the 2027-01-01 moon passes
 - **8 moons textured** — pass 1: Io, Europa, Ganymede, Callisto, Triton (USGS global
   mosaics); pass 2: Titan, Phobos, Deimos; plus albedo corrections to Io and Triton.
-  All processed to 2048×1024 equirectangular JPGs, embedded in `TEXB64`, pinned in
+  All processed to 2048×1024 equirectangular JPGs, committed in `assets/` and pinned in
   `manifest.json` (sha256, 23 pins) and wired via `map:` in the body entries.
-  `ASSET_TAG` now 35.
+  `ASSET_TAG` now 36.
 - Remaining flat-color bodies: **the Moon** and the flat **Uranus / Neptune** (planets).
 
 ## Why the render can still look dull

@@ -4,6 +4,15 @@ One entry per change. Git log is the patch mechanism; this file is its human-rea
 
 ## Post-seed
 
+- P44 embedded-payload fallback removed. With `assets/` committed and served by
+  Vercel from the same pinned origin, the P32-33 embedded base64 fallback could
+  never fire on the slim master (empty payloads), so it is gone: the `TEXB64`
+  block, `ASSETS_MODE`, `HAS_B64`, `texBlobUrl`, the per-texture embedded fallback
+  and the `?assets=embedded` mode are deleted, and `tex()` is a pure hosted load
+  (`assets/<file>`, `?v=` tag on http only). `tools/slim.py` and `tools/embed.py`
+  are removed and the Vercel `buildCommand` is dropped — the committed slim master
+  needs no build step. `tools/fetch.py` re-materialises `assets/` from upstream,
+  pin-verified, with the embedded fallback now optional. Tests 111/111.
 - P43 repo convention switch: the committed `index.html` is now the slim master —
   zero embedded textures (~0.8 MB); `assets/` (23 sha256-pinned files, ~14 MB) is
   committed alongside it, and both http:// and file:// load textures by relative

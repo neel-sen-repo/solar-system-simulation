@@ -2276,32 +2276,6 @@ body.letterbox #hint{opacity:0}
 
 </script>
 <script>
-const TEXB64 = {
-  '2k_titan.jpg': '',
-  '2k_phobos.jpg': '',
-  '2k_deimos.jpg': '',
-  '2k_io.jpg': '',
-  '2k_europa.jpg': '',
-  '2k_ganymede.jpg': '',
-  '2k_callisto.jpg': '',
-  '2k_triton.jpg': '',
-  '2k_earth_clouds.jpg': '',
-  'milkyway_eso.jpg': '',
-  '2k_earth_daymap.jpg': '',
-  '2k_jupiter.jpg': '',
-  '2k_mars.jpg': '',
-  '2k_mercury.jpg': '',
-  '2k_moon.jpg': '',
-  '2k_neptune.jpg': '',
-  '2k_saturn.jpg': '',
-  '2k_saturn_ring_alpha.png': '',
-  '2k_sun.jpg': '',
-  '2k_uranus.jpg': '',
-  '2k_venus_atmosphere.jpg': '',
-  'earth_night_1k.jpg': '',
-  'earth_spec_1k.jpg': '',
-};
-
 // Seeded PRNG: planet phases, moon nodes, belt and stars are identical every load, so the trailer is
 // reproducible. ?seed=random restores true randomness; ?seed=1234 picks another fixed layout.
 { const q = new URLSearchParams(location.search).get('seed');
@@ -2595,14 +2569,11 @@ const STAR_LAYERS = [];
 }
 
 // ---- P14: texture source selection ------------------------------------------
-// P43: the committed index.html is slim - assets/ is committed next to it and both
-// http:// and file:// load textures by relative path (cache tag on http only).
-// embedded (blob) mode survives only via ?assets=embedded on a fat copy regenerated
-// by tools/embed.py; tex() degrades to relative paths when payloads are empty, and
-// hosted mode keeps the embedded payload as a per-texture fallback when present.
+// P44: assets/ is committed next to index.html; both http:// and file:// load
+// textures by relative path (the ?v= cache tag applies on http only). The P32-33
+// embedded-payload fallback is gone - Vercel serves assets from the same pinned
+// origin, so a missing file is a repo error, not a fetch hiccup.
 const QS = new URLSearchParams(location.search);
-const ASSETS_MODE = (QS.get('assets') === 'embedded') ? 'embedded' : 'hosted';
-const HAS_B64 = Object.keys(TEXB64).some(k => TEXB64[k]);   // P43: true only on a fat copy
 // P34: friendly names for the loader status line (texture file -> world)
 const TEX_NAME = { '2k_sun.jpg':'the Sun', 'milkyway_eso.jpg':'the Milky Way', '2k_mercury.jpg':'Mercury',
   '2k_venus_atmosphere.jpg':'Venus', '2k_earth_daymap.jpg':'Earth', '2k_earth_clouds.jpg':"Earth's cloud deck",
@@ -2630,31 +2601,14 @@ const texManager = new THREE.LoadingManager(
   },
   (url) => { hideTexLoad(); console.warn('P14: texture load failed', url); });
 const texLoader = new THREE.TextureLoader(texManager);
-function texBlobUrl(file){
-  const bin = atob(TEXB64[file]);
-  const bytes = new Uint8Array(bin.length);
-  for (let i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
-  return URL.createObjectURL(new Blob([bytes]));
-}
 const ASSET_TAG = 36;   // P28-P32: cache-bust for hosted assets (server marks /assets/ immutable); bump on any texture change
 function tex(file){
-  // P43: embedded blobs only when this copy actually carries payloads; otherwise
-  // (slim master, any protocol) load assets/<file> by relative path - the ?v cache
-  // tag only makes sense on http, so file:// pages use the bare relative URL.
-  const embedded = ASSETS_MODE === 'embedded' && TEXB64[file];
+  // P44: pure hosted load - assets/<file> by relative path on any protocol; the
+  // ?v= cache tag only makes sense on http, so file:// pages use the bare URL.
   const t = texLoader.load(
-    embedded ? texBlobUrl(file)
-             : 'assets/' + file + (location.protocol === 'file:' ? '' : '?v=' + ASSET_TAG),
-    undefined, undefined,
-    (!embedded && HAS_B64) ? function(){
-      // missing/unfetched asset: fall back to the embedded payload, same texture object
-      const im = new Image();
-      im.onload = () => { t.image = im; t.needsUpdate = true; };
-      im.src = texBlobUrl(file);
-    } : undefined);
+    'assets/' + file + (location.protocol === 'file:' ? '' : '?v=' + ASSET_TAG));
   t.encoding = THREE.sRGBEncoding; t.anisotropy = QUALITY[TIER0].aniso; return t;   // P38: tier-aware from birth
 }
-if (ASSETS_MODE === 'embedded' && HAS_B64) hideTexLoad();   // P43: sync-hide only on a fat copy; slim copies hide on load completion
 
 // ---- Milky Way sky sphere: ESO 360-deg panorama (eso0932a, CC BY 4.0), the real
 // galactic band with dust lanes and star clouds. Tilted to the true galactic-plane
@@ -3828,7 +3782,7 @@ function introGate(){            // hideTexLoad calls this when textures are rea
   if (!window.__introDone) startIntro();
 }
 window.__introGate = introGate;
-if (window.__texHidden) introGate();   // embedded mode hid the loader synchronously above
+if (window.__texHidden) introGate();   // textures finished loading before the intro code registered (race guard)
 function animate(){
   requestAnimationFrame(animate);
   const dtRaw = Math.min(clock.getDelta(), 0.1);

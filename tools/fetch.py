@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Materialise seed/assets/ from manifest.json.
+"""Materialise assets/ from manifest.json.
 
 For each pinned texture: download from its upstream url when one is confirmed and
-the sha256 matches the pin; otherwise (or on drift/failure) materialise from the
-embedded payload in index.html. Either way the written bytes match the pin.
-assets/ is gitignored - it is pulled, never packed.
+the sha256 matches the pin. On drift or failure, fall back to an embedded payload
+in index.html only if one is present (P44 removed the embedded payloads from the
+committed master, so this is best-effort). Either way the written bytes match the
+pin. assets/ is committed; fetch.py re-materialises it when pins are missing.
 
     python3 tools/fetch.py [--force]
 """
@@ -13,8 +14,8 @@ import base64, hashlib, json, os, re, ssl, sys, time, urllib.error, urllib.reque
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAN = json.load(open(os.path.join(ROOT, 'manifest.json'), encoding='utf-8'))
 IDX = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
-TEX = dict(re.findall(r"'([A-Za-z0-9_.\-]+)'\s*:\s*'([^']+)'",
-                      re.search(r'const TEXB64\s*=\s*\{(.*?)\n\};', IDX, re.S).group(1)))
+_m = re.search(r'const TEXB64\s*=\s*\{(.*?)\n\};', IDX, re.S)
+TEX = dict(re.findall(r"'([A-Za-z0-9_.\-]+)'\s*:\s*'([^']+)'", _m.group(1))) if _m else {}
 AST = os.path.join(ROOT, 'assets')
 os.makedirs(AST, exist_ok=True)
 CTX = ssl.create_default_context(); CTX.check_hostname = False; CTX.verify_mode = ssl.CERT_NONE
@@ -43,15 +44,19 @@ for e in MAN['textures']:
             time.sleep(1.0)  # politeness between upstream pulls
             how = 'upstream'
             if sha(data) != e['sha256']:
-                report.append((k, 'drift', 'upstream %s != pin %s -> embedded' % (sha(data)[:8], e['sha256'][:8])))
+                report.append((k, 'drift', 'upstream %s != pin %s' % (sha(data)[:8], e['sha256'][:8])))
                 data = None
         except Exception as ex:
-            report.append((k, 'fail', '%s -> embedded' % type(ex).__name__))
+            report.append((k, 'fail', '%s' % type(ex).__name__))
             data = None
     if data is None:
-        data = base64.b64decode(TEX[k]); how = how or 'embedded'
-        if sha(data) != e['sha256']:
-            sys.exit('pin mismatch for %s' % k)
+        if k in TEX and TEX[k]:
+            data = base64.b64decode(TEX[k]); how = how or 'embedded'
+            if sha(data) != e['sha256']:
+                sys.exit('pin mismatch for %s' % k)
+        else:
+            report.append((k, 'MISSING', 'no upstream bytes and no embedded payload'))
+            continue
     with open(dst, 'wb') as f:
         f.write(data)
     report.append((k, how, '%d bytes' % len(data)))
